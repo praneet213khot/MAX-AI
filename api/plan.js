@@ -82,12 +82,12 @@ Answer any question clearly, smartly, and with great formatting.`;
 
   const modelsToTry =
     aiStyle === 'rapid'
-      ? ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash']
+      ? ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.0-flash', 'gemini-4-hydrogen']
       : aiStyle === 'thinking'
-      ? ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-4-hydrogen']
-      : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+      ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-2.0-flash']
+      : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.0-flash', 'gemini-4-hydrogen'];
 
-  let lastError = 'All models hit quota or are temporarily busy. Check AI Studio quota or add a fresh GEMINI_API_KEY in Vercel.';
+  let lastError = 'Model unavailable or quota reached.';
 
   for (const modelName of modelsToTry) {
     try {
@@ -119,7 +119,13 @@ Answer any question clearly, smartly, and with great formatting.`;
       }
 
       lastError = data?.error?.message || `Error from ${modelName}`;
-      if (response.status === 429 || response.status === 503 || response.status >= 500 || /quota|rate limit/i.test(lastError)) {
+      if (
+        response.status === 429 ||
+        response.status === 404 ||
+        response.status === 503 ||
+        response.status >= 500 ||
+        /quota|rate limit|no longer available|not found/i.test(lastError)
+      ) {
         continue;
       } else {
         return res.status(response.status).json({ error: lastError });
@@ -130,6 +136,6 @@ Answer any question clearly, smartly, and with great formatting.`;
   }
 
   return res.status(429).json({
-    error: `Daily API quota reached on current models (${lastError}).`
+    error: `All tried models failed (${lastError}).`
   });
 }
