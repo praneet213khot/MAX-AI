@@ -121,6 +121,48 @@
     .msg.ai p:last-child { margin-bottom: 0; }
     .msg.ai ul, .msg.ai ol { margin: 4px 0 10px; padding-left: 20px; }
 
+    /* Optional Review & Rating under AI reply */
+    .optional-review {
+      margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 7px; font-size: 12px;
+    }
+    .review-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .stars-wrap { display: inline-flex; align-items: center; gap: 3px; }
+    .star-btn {
+      background: none; border: none; color: var(--muted); font-size: 16px;
+      cursor: pointer; padding: 0 2px; line-height: 1;
+    }
+    .star-btn.lit { color: #f59e0b; }
+    .review-input-row { display: flex; gap: 6px; }
+    .review-input-row input {
+      flex: 1; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px;
+    }
+
+    /* Previous Uploaded Photos Archive */
+    .photo-archive-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 12px;
+    }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px; margin-top: 8px;
+    }
+    .photo-tile {
+      position: relative; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--bg); aspect-ratio: 1 / 1;
+    }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .del-photo-btn {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(15, 23, 42, 0.85); color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.45); border-radius: 999px;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; cursor: pointer;
+    }
+
     .thinking-card {
       background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 16px; padding: 12px 14px; font-size: 13px;
@@ -149,9 +191,7 @@
       padding: 4px 9px; border-radius: 999px; margin-top: 6px;
       background: var(--elevated); color: var(--muted);
     }
-    .ach-status.done {
-      background: rgba(16, 185, 129, 0.2); color: var(--emerald);
-    }
+    .ach-status.done { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
     .row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
@@ -172,13 +212,13 @@
     }
     .btn-secondary {
       background: var(--elevated); color: var(--text); font-weight: 600;
-      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 7px 11px;
       font-size: 12px; cursor: pointer;
     }
     .btn-danger {
       background: rgba(239, 68, 68, 0.16); color: #f87171; font-weight: 700;
       border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px;
-      padding: 9px 12px; font-size: 12px; cursor: pointer;
+      padding: 8px 12px; font-size: 12px; cursor: pointer;
     }
     .btn-fit {
       background: var(--emerald); color: #03150f; font-weight: 800; border: none;
@@ -246,10 +286,7 @@
       color: var(--text); background: transparent; border: none; width: 100%; text-align: left;
     }
     .menu-row:hover, .menu-row.active { background: var(--elevated); }
-    .section-title {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      margin: 10px 10px 4px;
-    }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 10px 4px; }
     .chats-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
     .chat-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -335,10 +372,20 @@
           <p class="empty-title">What can I help with?</p>
           <p class="empty-sub">Tap + for Camera, Photos, Files, or Think Harder — or start chatting right away.</p>
         </div>
+
+        <!-- Previous Uploaded Photos with Delete Option -->
+        <div id="prevPhotosBox" class="photo-archive-card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:12px;">Previous Uploaded Photos</strong>
+            <button class="btn-danger" style="padding:4px 9px;font-size:11px;" onclick="deleteAllSavedPhotos()">Delete All</button>
+          </div>
+          <div id="prevPhotosGrid" class="photo-grid"></div>
+        </div>
+
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
 
-      <!-- 2. Dedicated Fit & Budget Screen (Separate from Achievements) -->
+      <!-- 2. Dedicated Fit & Budget Screen -->
       <div id="fitScreen" class="hidden">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -502,7 +549,7 @@
     </div>
   </div>
 
-  <!-- Left Drawer (No Friend Connection; Separate Fit & Budget + Achievements) -->
+  <!-- Left Drawer -->
   <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false); closePlusSheet();"></div>
   <aside id="menuDrawer" class="drawer hidden">
     <div class="drawer-head">
@@ -554,7 +601,7 @@
     </div>
   </aside>
 
-  <!-- Saved Name & Age Modal (Kept until user explicitly deletes name) -->
+  <!-- Saved Name Modal -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
       <h3 style="margin:0 0 6px;">Saved Name & Profile</h3>
@@ -617,6 +664,76 @@
       const left = Math.max(0, PHOTO_LIMIT_PER_DAY - getPhotoUsage());
       const badge = document.getElementById('photoQuotaBadge');
       if (badge) badge.innerText = `Chats: ∞ · Photos: ${left}/${PHOTO_LIMIT_PER_DAY}`;
+    }
+
+    // Previous Uploaded Photos Store + Delete Option
+    let savedPhotos = JSON.parse(localStorage.getItem('maxai_saved_photos') || '[]');
+
+    function persistSavedPhotos() {
+      try {
+        localStorage.setItem('maxai_saved_photos', JSON.stringify(savedPhotos.slice(0, 20)));
+      } catch (e) {
+        savedPhotos = savedPhotos.slice(0, 6);
+        try { localStorage.setItem('maxai_saved_photos', JSON.stringify(savedPhotos)); } catch (_) {}
+      }
+      renderSavedPhotosGallery();
+    }
+
+    function addSavedPhotos(imgList) {
+      imgList.forEach(img => {
+        if (img.dataUrl) {
+          savedPhotos.unshift({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: img.name || 'Photo', dataUrl: img.dataUrl });
+        }
+      });
+      persistSavedPhotos();
+    }
+
+    function deleteSavedPhoto(id) {
+      savedPhotos = savedPhotos.filter(p => p.id !== id);
+      persistSavedPhotos();
+    }
+
+    function deleteAllSavedPhotos() {
+      savedPhotos = [];
+      persistSavedPhotos();
+    }
+
+    function renderSavedPhotosGallery() {
+      const box = document.getElementById('prevPhotosBox');
+      const grid = document.getElementById('prevPhotosGrid');
+      if (!box || !grid) return;
+      if (!savedPhotos.length) {
+        box.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      grid.innerHTML = '';
+      savedPhotos.forEach(p => {
+        const tile = document.createElement('div');
+        tile.className = 'photo-tile';
+        const img = document.createElement('img');
+        img.src = p.dataUrl;
+        img.alt = p.name;
+        const del = document.createElement('button');
+        del.className = 'del-photo-btn';
+        del.innerText = 'Delete';
+        del.onclick = () => deleteSavedPhoto(p.id);
+        tile.appendChild(img);
+        tile.appendChild(del);
+        grid.appendChild(tile);
+      });
+    }
+
+    // Optional Review & Rating Store
+    let optionalReviews = JSON.parse(localStorage.getItem('maxai_optional_reviews') || '{}');
+
+    function saveOptionalReview(msgKey, stars, comment) {
+      optionalReviews[msgKey] = {
+        stars: stars || optionalReviews[msgKey]?.stars || 0,
+        comment: comment !== undefined ? comment : (optionalReviews[msgKey]?.comment || '')
+      };
+      localStorage.setItem('maxai_optional_reviews', JSON.stringify(optionalReviews));
     }
 
     let sessions = [];
@@ -711,7 +828,6 @@
       return (t.includes('delete') || t.includes('bhul') || t.includes('forget') || t.includes('hata')) && t.includes('name');
     }
 
-    // Hand-held walking accelerometer step counter
     let sensorActive = false;
     let lastPeakTime = 0;
     let prevMag = null;
@@ -776,7 +892,6 @@
       if (st) st.innerText = sensorActive ? `Live sensor ON · ${c.toLocaleString()} steps` : `${c.toLocaleString()} steps counted`;
     }
 
-    // Smooth Mic
     let recognition = null;
     let micListening = false;
 
@@ -811,7 +926,6 @@
       recognition.start();
     }
 
-    // Name Persistence Until User Deletes It
     function getBadgeText(name) {
       if (!name) return 'AI';
       if (name.toLowerCase().startsWith('praneet')) return 'PK';
@@ -987,6 +1101,7 @@
 
       document.getElementById('topTitle').innerText = isChat ? 'MAX AI' : (isFit ? 'Fit & Budget' : 'Achievements');
 
+      if (isChat) renderSavedPhotosGallery();
       if (isFit) renderFitView();
       if (isAch) refreshAchievements();
     }
@@ -1019,10 +1134,61 @@
       return { el: box, stop: () => clearInterval(iv) };
     }
 
+    function buildOptionalReviewBox(msgKey) {
+      const existing = optionalReviews[msgKey] || { stars: 0, comment: '' };
+      const box = document.createElement('div');
+      box.className = 'optional-review';
+
+      const top = document.createElement('div');
+      top.className = 'review-top-row';
+
+      const lbl = document.createElement('span');
+      lbl.style.color = 'var(--muted)';
+      lbl.innerText = existing.stars ? `Optional rating: ${existing.stars}/5` : 'Optional rating & review';
+
+      const stars = document.createElement('div');
+      stars.className = 'stars-wrap';
+      for (let s = 1; s <= 5; s++) {
+        const b = document.createElement('button');
+        b.className = 'star-btn' + (s <= existing.stars ? ' lit' : '');
+        b.innerText = '★';
+        b.onclick = () => {
+          saveOptionalReview(msgKey, s, input.value);
+          renderMessages();
+        };
+        stars.appendChild(b);
+      }
+      top.appendChild(lbl);
+      top.appendChild(stars);
+
+      const inputRow = document.createElement('div');
+      inputRow.className = 'review-input-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'Optional review (skip if not needed)...';
+      input.value = existing.comment || '';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'btn-secondary';
+      saveBtn.innerText = existing.comment ? 'Saved' : 'Save';
+      saveBtn.onclick = () => {
+        saveOptionalReview(msgKey, optionalReviews[msgKey]?.stars || 5, input.value.trim());
+        saveBtn.innerText = 'Saved';
+      };
+
+      inputRow.appendChild(input);
+      inputRow.appendChild(saveBtn);
+      box.appendChild(top);
+      box.appendChild(inputRow);
+      return box;
+    }
+
     function renderMessages() {
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const emptyEl = document.getElementById('emptyState');
       const streamEl = document.getElementById('chatStream');
+      renderSavedPhotosGallery();
 
       if (!session || session.messages.length === 0) {
         emptyEl.classList.remove('hidden');
@@ -1034,7 +1200,7 @@
       streamEl.classList.remove('hidden');
       streamEl.innerHTML = '';
 
-      session.messages.forEach(m => {
+      session.messages.forEach((m, idx) => {
         const div = document.createElement('div');
         div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
         if (m.role === 'user') {
@@ -1062,7 +1228,10 @@
           t.innerText = m.text;
           div.appendChild(t);
         } else {
-          div.innerHTML = renderMarkdown(m.text);
+          const body = document.createElement('div');
+          body.innerHTML = renderMarkdown(m.text);
+          div.appendChild(body);
+          div.appendChild(buildOptionalReviewBox(`${session.id}_${idx}`));
         }
         streamEl.appendChild(div);
       });
@@ -1146,10 +1315,12 @@
 
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const attsSnap = [...pendingChatAttachments];
-      const photoCount = attsSnap.filter(a => a.mimeType?.startsWith('image/')).length;
+      const imgsSnap = attsSnap.filter(a => a.mimeType?.startsWith('image/'));
+      const photoCount = imgsSnap.length;
       const displayText = text || 'Attached file ke hisaab se madad karo.';
       const wantsLoc = userAskedForLocation(displayText);
 
+      if (imgsSnap.length > 0) addSavedPhotos(imgsSnap);
       if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
 
       session.messages.push({ role: 'user', text: displayText, attachments: attsSnap });
@@ -1288,7 +1459,10 @@
         water: document.getElementById('waterLogged').value,
         workout: document.getElementById('workoutLogged').value
       };
-      const photoCount = pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/')).length;
+      const imgsSnap = pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/'));
+      const photoCount = imgsSnap.length;
+      if (imgsSnap.length > 0) addSavedPhotos(imgsSnap);
+
       const msg = {
         role: 'user',
         text: "Give today's recommended targets and budget-friendly ideas for active modules.",
@@ -1331,6 +1505,7 @@
     renderAccountUI();
     renderSessionList();
     renderMessages();
+    renderSavedPhotosGallery();
     updateStepDisplays();
     refreshAchievements();
   </script>
