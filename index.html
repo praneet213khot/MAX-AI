@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#050811" />
+  <meta name="theme-color" content="#07090e" />
   <title>MAX AI</title>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -18,28 +18,26 @@
 
   <style>
     :root {
-      --bg: #050811;
-      --drawer: #0c1220;
-      --surface: #111827;
-      --elevated: #1e293b;
+      --bg: #07090e;
+      --drawer: #10131a;
+      --surface: #161a24;
+      --elevated: #222836;
       --accent: #3b82f6;
-      --cyan: #06b6d4;
       --emerald: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.09);
     }
     body.light-theme {
-      --bg: #f1f5f9;
+      --bg: #f4f6fa;
       --drawer: #ffffff;
       --surface: #ffffff;
-      --elevated: #e2e8f0;
+      --elevated: #e5e9f0;
       --accent: #2563eb;
-      --cyan: #0891b2;
       --emerald: #059669;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: rgba(15, 23, 42, 0.12);
+      --text: #111827;
+      --muted: #4b5563;
+      --border: rgba(17, 24, 39, 0.1);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -54,108 +52,105 @@
       max-width: 780px; margin: 0 auto; background: var(--bg); position: relative;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 16px; flex-shrink: 0;
-      background: var(--drawer); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; flex-shrink: 0; background: var(--bg);
     }
     .top-left { display: flex; align-items: center; gap: 10px; }
-    .circle-btn {
+    .icon-circle {
       width: 38px; height: 38px; border-radius: 50%;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); display: flex; align-items: center; justify-content: center;
       font-size: 17px; cursor: pointer;
     }
-    .brand-row { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: 0.2px; }
-    .logo-mark { width: 32px; height: 32px; flex-shrink: 0; }
-
-    /* Mode Selector Bar */
-    .style-pills {
-      display: flex; gap: 8px; padding: 8px 16px; flex-shrink: 0;
-      background: var(--bg); border-bottom: 1px solid var(--border);
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 13px 6px 8px;
+      font-weight: 800; font-size: 14px;
     }
-    .style-pill {
+    .logo-mark { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .subbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 16px 10px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .mode-pills { display: flex; gap: 6px; }
+    .mode-pill {
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .style-pill.active {
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
-      color: #fff; border: none;
+    .mode-pill.active {
+      background: linear-gradient(135deg, var(--emerald), var(--accent));
+      color: #03150f; border: none;
+    }
+    .quota-chip {
+      font-size: 11px; font-weight: 700; color: var(--emerald);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px;
     }
 
-    /* Scroll Area */
     .scroll-area {
-      flex: 1; overflow-y: auto; padding: 14px 16px;
+      flex: 1; overflow-y: auto; padding: 8px 16px 14px;
       display: flex; flex-direction: column;
     }
     .empty-center {
       flex: 1; display: flex; flex-direction: column; justify-content: center;
       align-items: center; text-align: center; padding: 24px 12px; gap: 8px;
     }
-    .empty-title {
-      font-size: 24px; font-weight: 800; margin: 0;
-      background: linear-gradient(90deg, var(--text), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .empty-sub { font-size: 13px; color: var(--muted); max-width: 360px; margin: 0; line-height: 1.5; }
+    .empty-title { font-size: 24px; font-weight: 800; margin: 0; }
+    .empty-sub { font-size: 13px; color: var(--muted); max-width: 340px; margin: 0; line-height: 1.5; }
 
-    .chat-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
-    .msg { padding: 13px 15px; border-radius: 16px; font-size: 14px; line-height: 1.65; }
+    .chat-list { display: flex; flex-direction: column; gap: 13px; padding-bottom: 10px; }
+    .msg { padding: 13px 15px; border-radius: 18px; font-size: 14px; line-height: 1.65; }
     .msg.user {
-      background: var(--elevated); align-self: flex-end; max-width: 86%;
-      border-bottom-right-radius: 4px; white-space: pre-wrap;
+      background: var(--elevated); align-self: flex-end; max-width: 85%;
+      border-bottom-right-radius: 5px; white-space: pre-wrap;
     }
-    .msg.user img, .msg.user video { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
+    .msg.user img, .msg.user video { max-width: 100%; border-radius: 12px; margin-bottom: 8px; display: block; }
     .msg.ai {
       background: var(--surface); border: 1px solid var(--border); width: 100%;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
     }
-    .msg.ai a { color: #38bdf8; font-weight: 600; text-decoration: underline; }
+    .msg.ai a { color: #38bdf8; font-weight: 600; }
     body.light-theme .msg.ai a { color: #1d4ed8; }
     .msg.ai h1, .msg.ai h2, .msg.ai h3 {
-      margin: 12px 0 6px; font-size: 15px; color: var(--cyan); font-weight: 800;
+      margin: 12px 0 6px; font-size: 15px; color: var(--emerald); font-weight: 800;
     }
     .msg.ai h1:first-child, .msg.ai h2:first-child, .msg.ai h3:first-child { margin-top: 0; }
     .msg.ai p { margin: 0 0 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
     .msg.ai ul, .msg.ai ol { margin: 4px 0 10px; padding-left: 20px; }
-    .msg.ai li { margin-bottom: 5px; }
-    .msg.ai table {
-      width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px;
-    }
-    .msg.ai th, .msg.ai td {
-      border: 1px solid var(--border); padding: 7px 9px; text-align: left;
-    }
-    .msg.ai th { background: var(--elevated); font-weight: 700; }
 
-    /* Live Thinking Card (prevents perceived freeze) */
     .thinking-card {
-      background: var(--surface); border: 1px solid rgba(59, 130, 246, 0.35);
+      background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 16px; padding: 12px 14px; font-size: 13px;
     }
-    .thinking-header {
-      display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;
+    .thinking-top { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--emerald); margin-bottom: 5px; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+      animation: blink 1s infinite ease-in-out;
     }
-    .dot-pulse {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);
-      animation: pulse 1s infinite ease-in-out;
+    @keyframes blink {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
     }
-    @keyframes pulse {
-      0%, 100% { transform: scale(0.8); opacity: 0.4; }
-      50% { transform: scale(1.2); opacity: 1; }
-    }
-    .thinking-step { color: var(--muted); font-size: 12px; margin: 3px 0; }
-
-    .congrats-banner {
-      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(59,130,246,0.2));
-      border: 1px solid rgba(16,185,129,0.5); border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.45;
-    }
+    .thinking-line { color: var(--muted); font-size: 12px; margin: 2px 0; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 15px; margin-bottom: 12px;
+      border-radius: 18px; padding: 15px; margin-bottom: 12px;
+    }
+    .ach-card {
+      background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    }
+    .ach-status {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px; margin-top: 6px;
+      background: var(--elevated); color: var(--muted);
+    }
+    .ach-status.done {
+      background: rgba(16, 185, 129, 0.2); color: var(--emerald);
     }
     .row {
       display: flex; justify-content: space-between; align-items: center;
@@ -171,8 +166,8 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
-      color: #fff; font-weight: 700; border: none;
+      background: linear-gradient(135deg, var(--emerald), var(--accent));
+      color: #03150f; font-weight: 800; border: none;
       border-radius: 12px; padding: 11px 15px; font-size: 14px; cursor: pointer;
     }
     .btn-secondary {
@@ -180,22 +175,17 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
       font-size: 12px; cursor: pointer;
     }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16); color: #f87171; font-weight: 700;
+      border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px;
+      padding: 9px 12px; font-size: 12px; cursor: pointer;
+    }
     .btn-fit {
-      background: var(--emerald); color: #032619; font-weight: 700; border: none;
+      background: var(--emerald); color: #03150f; font-weight: 800; border: none;
       border-radius: 12px; padding: 9px 13px; font-size: 12px; cursor: pointer;
     }
 
-    /* Bottom Dock */
-    .bottom-dock {
-      padding: 8px 16px 14px; background: var(--drawer);
-      border-top: 1px solid var(--border); flex-shrink: 0;
-    }
-    .quick-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-    .quick-item {
-      display: flex; align-items: center; gap: 10px; padding: 6px 8px;
-      font-size: 13px; color: var(--text); cursor: pointer; border-radius: 10px;
-      background: var(--surface); border: 1px solid var(--border);
-    }
+    .bottom-dock { padding: 6px 16px 14px; background: var(--bg); flex-shrink: 0; }
     .attach-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .attach-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -205,7 +195,7 @@
     .composer-pill {
       display: flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 26px; padding: 5px 7px 5px 10px;
+      border-radius: 28px; padding: 6px 8px 6px 8px;
     }
     .composer-pill input {
       flex: 1; background: transparent; border: none; color: var(--text);
@@ -213,61 +203,81 @@
     }
     .mic-btn {
       width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--elevated); color: var(--text); font-size: 15px;
-      cursor: pointer; flex-shrink: 0;
+      background: var(--elevated); color: var(--text); font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
     .mic-btn.listening { background: #ef4444; color: #fff; border-color: #ef4444; }
     .send-circle {
       width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
-      color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--emerald), var(--accent));
+      color: #03150f; font-weight: 900; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
 
-    /* Drawer & Modals */
+    .plus-sheet {
+      position: fixed; left: 16px; bottom: 74px; width: 255px;
+      background: var(--drawer); border: 1px solid var(--border);
+      border-radius: 20px; padding: 8px; z-index: 55;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .sheet-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      border-radius: 13px; background: transparent; border: none;
+      color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; text-align: left;
+    }
+    .sheet-item:hover { background: var(--elevated); }
+    .sheet-icon {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--elevated);
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 85vw;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 300px; max-width: 86vw;
       background: var(--drawer); border-right: 1px solid var(--border); z-index: 50;
-      display: flex; flex-direction: column; padding: 14px; gap: 6px;
+      display: flex; flex-direction: column; padding: 14px; gap: 4px;
     }
-    .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 4px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
     .menu-row {
-      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-      border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
       color: var(--text); background: transparent; border: none; width: 100%; text-align: left;
     }
     .menu-row:hover, .menu-row.active { background: var(--elevated); }
-    .section-label {
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      margin: 8px 10px 4px; letter-spacing: 0.3px; text-transform: uppercase;
+    .section-title {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      margin: 10px 10px 4px;
     }
-    .chats-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .chat-entry {
-      padding: 9px 12px; border-radius: 10px; font-size: 13px; color: var(--text);
-      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .chats-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .chat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 10px; border-radius: 11px; font-size: 13px; color: var(--text); cursor: pointer;
     }
-    .chat-entry.active { background: var(--elevated); font-weight: 700; }
+    .chat-row.active { background: var(--elevated); font-weight: 700; }
+    .chat-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .pin-btn { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 2px 4px; }
+    .pin-btn.pinned { color: var(--emerald); }
+
     .drawer-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding-top: 10px; border-top: 1px solid var(--border);
+      padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px;
     }
-    .avatar-circle {
-      width: 34px; height: 34px; border-radius: 50%; background: var(--elevated);
-      border: 1px solid var(--border); display: flex; align-items: center;
-      justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer;
+    .pk-badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald), var(--accent));
+      color: #03150f; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; flex-shrink: 0;
     }
+
     .modal-wrap {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 65;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 20px; width: 100%; max-width: 390px;
-    }
-    .account-chip {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; margin-bottom: 10px; font-size: 13px; cursor: pointer;
     }
     .hidden { display: none !important; }
   </style>
@@ -276,14 +286,14 @@
   <div class="app">
     <div class="topbar">
       <div class="top-left">
-        <button class="circle-btn" onclick="openDrawer(true)" aria-label="Menu">≡</button>
-        <div class="brand-row">
+        <button class="icon-circle" onclick="openDrawer(true)" aria-label="Menu">≡</button>
+        <div class="brand-pill">
           <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="36" height="36" rx="11" fill="url(#maxLogoGrad)"/>
+            <rect width="36" height="36" rx="11" fill="url(#maxTopGrad)"/>
             <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="28" cy="24.5" r="2.8" fill="#032619"/>
             <defs>
-              <linearGradient id="maxLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <linearGradient id="maxTopGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#10b981"/>
                 <stop offset="1" stop-color="#3b82f6"/>
               </linearGradient>
@@ -293,29 +303,43 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;">
-        <button class="circle-btn" onclick="toggleTheme()" title="Light / Dark Theme">🌓</button>
-        <button class="circle-btn" onclick="newChatSession()" title="New Chat">✎</button>
+        <button class="icon-circle" onclick="toggleTheme()" title="Theme">🌓</button>
+        <button class="icon-circle" onclick="newChatSession()" title="New Chat">✎</button>
       </div>
     </div>
 
-    <div id="styleBar" class="style-pills">
-      <button id="styleAllRounder" class="style-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
-      <button id="styleThinking" class="style-pill" onclick="setAiStyle('thinking')">Thinking</button>
-      <button id="styleRapid" class="style-pill" onclick="setAiStyle('rapid')">Rapid</button>
+    <div id="subbar" class="subbar">
+      <div class="mode-pills">
+        <button id="modeAllRounder" class="mode-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
+        <button id="modeThinking" class="mode-pill" onclick="setAiStyle('thinking')">Think Harder</button>
+        <button id="modeRapid" class="mode-pill" onclick="setAiStyle('rapid')">Rapid</button>
+      </div>
+      <div id="photoQuotaBadge" class="quota-chip">Chats: ∞ · Photos: 50/50</div>
     </div>
 
     <div id="scrollArea" class="scroll-area">
+      <!-- 1. Chat Screen -->
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
-          <p class="empty-title">MAX AI</p>
-          <p class="empty-sub">Fast answers, live thinking steps, camera/file/video scan, and zero-guilt fitness.</p>
+          <svg class="logo-mark" style="width:46px;height:46px;margin-bottom:4px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="11" fill="url(#maxEmptyGrad)"/>
+            <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28" cy="24.5" r="2.8" fill="#032619"/>
+            <defs>
+              <linearGradient id="maxEmptyGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#10b981"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <p class="empty-title">What can I help with?</p>
+          <p class="empty-sub">Tap + for Camera, Photos, Files, or Think Harder — or start chatting right away.</p>
         </div>
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
 
+      <!-- 2. Dedicated Fit & Budget Screen (Separate from Achievements) -->
       <div id="fitScreen" class="hidden">
-        <div id="congratsBox" class="congrats-banner hidden"></div>
-
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
@@ -324,7 +348,7 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="stepSensorBtn" class="btn-fit" onclick="toggleSensorStepCounter()">Start Step Sensor</button>
-              <button class="btn-secondary" onclick="requestLocationForTravel()">📍 Where to Go</button>
+              <button class="btn-secondary" onclick="requestLocationForTravel()">📍 Live Location</button>
               <button class="btn-secondary" onclick="document.getElementById('fitMediaFile').click()">📎 File</button>
             </div>
           </div>
@@ -334,7 +358,7 @@
         </div>
 
         <div id="fitSetupCard" class="card">
-          <h3 style="margin:0 0 4px;">Your Focus & Preferences</h3>
+          <h3 style="margin:0 0 4px;">Fit & Budget Setup</h3>
           <p style="margin:0 0 8px;font-size:12px;color:var(--muted);">Turn ON only what you want calculated. Zero forced BMI rules.</p>
 
           <div class="row"><span>🚶 Daily Steps</span><input type="checkbox" id="useSteps" checked /></div>
@@ -345,7 +369,7 @@
           <label class="lbl">Age</label>
           <input type="number" id="ageInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
 
-          <label class="lbl">Daily Step Target (for Congratulations)</label>
+          <label class="lbl">Daily Step Target</label>
           <input type="number" id="stepTargetInput" value="8000" min="500" step="500" />
 
           <label class="lbl">Goal</label>
@@ -376,13 +400,13 @@
             <option value="Non-Vegetarian">Non-Vegetarian</option>
           </select>
 
-          <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="saveFitSettings()">Save Preferences</button>
+          <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="saveFitSettings()">Save Fit & Budget</button>
         </div>
 
         <div id="fitDashCard" class="card hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">Today's Check-In</h3>
-            <button class="btn-secondary" onclick="editFitSettings()">Edit Preferences</button>
+            <h3 style="margin:0;">Today's Fit & Budget Check-In</h3>
+            <button class="btn-secondary" onclick="editFitSettings()">Edit Setup</button>
           </div>
 
           <div id="stepInputWrap" style="margin-top:10px;">
@@ -400,49 +424,90 @@
 
           <div id="workoutInputWrap">
             <label class="lbl">Workout Today</label>
-            <input type="text" id="workoutLogged" placeholder="e.g. Completed 40m chest/triceps" oninput="checkTargetAchievements()" />
+            <input type="text" id="workoutLogged" placeholder="e.g. Completed 40m chest/triceps" oninput="refreshAchievements()" />
           </div>
 
           <button id="calcTargetsBtn" class="btn-primary" style="width:100%;margin-top:14px;" onclick="calculateTargets()">
-            Get Today's Targets & Check Progress
+            Get Fit & Budget Targets
           </button>
 
           <div id="fitPlanResult" class="msg ai hidden" style="margin-top:14px;"></div>
         </div>
       </div>
-    </div>
 
-    <div id="bottomDock" class="bottom-dock">
-      <div id="quickSuggestions" class="quick-rows">
-        <div class="quick-item" onclick="requestLocationForTravel('Mujhe abhi yahan jaana hai, live location aur best route/links batao: ')">
-          <span>📍</span><span>Where to go & live location</span>
+      <!-- 3. Separate Updated Achievements Screen -->
+      <div id="achievementsScreen" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h3 style="margin:0 0 3px;">Updated Achievements</h3>
+              <div id="achUpdatedTime" style="font-size:12px;color:var(--muted);">Updated just now</div>
+            </div>
+            <button class="btn-fit" onclick="refreshAchievements()">Refresh Status</button>
+          </div>
         </div>
-        <div class="quick-item" onclick="useQuickPrompt('Aaj ke daily events aur updates ke baare mein batao')">
-          <span>📅</span><span>Daily events & updates</span>
+
+        <div class="ach-card">
+          <div style="font-weight:800;font-size:14px;">🚶 Daily Step Target</div>
+          <div id="achStepDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 8,000 steps</div>
+          <span id="achStepBadge" class="ach-status">In Progress</span>
         </div>
-        <div class="quick-item" onclick="useQuickPrompt('Is topic ko aasan aur pyaar se samjhao: ')">
-          <span>🎓</span><span>Learn something</span>
+
+        <div class="ach-card">
+          <div style="font-weight:800;font-size:14px;">🏋️ Daily Workout Milestone</div>
+          <div id="achWorkoutDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">No workout logged as completed yet</div>
+          <span id="achWorkoutBadge" class="ach-status">Pending</span>
+        </div>
+
+        <div class="ach-card">
+          <div style="font-weight:800;font-size:14px;">📸 Photo Scan Milestone</div>
+          <div id="achPhotoDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 50 daily scans used</div>
+          <span id="achPhotoBadge" class="ach-status">Active</span>
         </div>
       </div>
+    </div>
 
+    <!-- Plus Popup Sheet -->
+    <div id="plusSheet" class="plus-sheet hidden">
+      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('cameraInput').click();">
+        <span class="sheet-icon">📷</span><span>Camera</span>
+      </button>
+      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('photosInput').click();">
+        <span class="sheet-icon">🖼️</span><span>Photos</span>
+      </button>
+      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('filesInput').click();">
+        <span class="sheet-icon">📎</span><span>Files (PDF / Video)</span>
+      </button>
+      <button class="sheet-item" onclick="closePlusSheet(); setAiStyle('thinking');">
+        <span class="sheet-icon">🧠</span><span>Think harder</span>
+      </button>
+      <button class="sheet-item" onclick="closePlusSheet(); requestLocationForTravel('Mujhe abhi yahan jaana hai, live location aur best route/links batao: ');">
+        <span class="sheet-icon">📍</span><span>Live location</span>
+      </button>
+    </div>
+
+    <!-- Bottom Composer -->
+    <div id="bottomDock" class="bottom-dock">
       <div id="chatAttachChips" class="attach-chips"></div>
-      <input type="file" id="galleryMediaFile" accept="image/*,video/*,application/pdf" multiple class="hidden" onchange="onChatFilesSelected(event)" />
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="onChatFilesSelected(event)" />
+      <input type="file" id="photosInput" accept="image/*,video/*" multiple class="hidden" onchange="onChatFilesSelected(event)" />
+      <input type="file" id="filesInput" accept="application/pdf,image/*,video/*" multiple class="hidden" onchange="onChatFilesSelected(event)" />
 
       <div class="composer-pill">
-        <button class="circle-btn" style="width:32px;height:32px;font-size:18px;border:none;background:transparent;" onclick="document.getElementById('galleryMediaFile').click()" title="Add Image, PDF or Video">+</button>
-        <input type="text" id="chatInput" placeholder="Ask MAX AI..." onkeydown="if(event.key==='Enter') sendChatPrompt()" />
-        <button id="micBtn" class="mic-btn" onclick="toggleVoiceInput()" title="Voice Mic">🎤</button>
+        <button class="icon-circle" style="width:34px;height:34px;font-size:20px;border:none;background:transparent;" onclick="togglePlusSheet()" title="Add">+</button>
+        <input type="text" id="chatInput" placeholder="Ask anything" onkeydown="if(event.key==='Enter') sendChatPrompt()" />
+        <button id="micBtn" class="mic-btn" onclick="toggleVoiceInput()" title="Mic">🎤</button>
         <button id="sendBtn" class="send-circle" onclick="sendChatPrompt()">➤</button>
       </div>
     </div>
   </div>
 
-  <!-- 3-Line Menu Drawer -->
-  <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false)"></div>
+  <!-- Left Drawer (No Friend Connection; Separate Fit & Budget + Achievements) -->
+  <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false); closePlusSheet();"></div>
   <aside id="menuDrawer" class="drawer hidden">
-    <div class="drawer-top">
-      <div class="brand-row">
-        <svg class="logo-mark" style="width:26px;height:26px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <svg class="logo-mark" style="width:28px;height:28px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="36" height="36" rx="11" fill="url(#maxDrawerGrad)"/>
           <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
           <defs>
@@ -452,77 +517,62 @@
             </linearGradient>
           </defs>
         </svg>
-        <span>MAX AI</span>
+        <strong style="font-size:16px;">MAX AI</strong>
       </div>
-      <button class="circle-btn" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
+      <button class="icon-circle" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
     </div>
 
-    <button class="menu-row" onclick="navigateTo('chat'); requestLocationForTravel('Mujhe abhi yahan jaana hai, live location aur route/links batao: '); openDrawer(false);">
-      <span>📍</span><span>Live Location & Route Links</span>
-    </button>
-    <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('galleryMediaFile').click(), 120);">
-      <span>📁</span><span>Add Photo, PDF or Video</span>
+    <button id="navChat" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
+      <span>💬</span><span>Chat</span>
     </button>
     <button id="navFit" class="menu-row" onclick="navigateTo('fit'); openDrawer(false);">
-      <span>🎯</span><span>Fit, Sensor Steps & Budget</span>
+      <span>🥗</span><span>Fit & Budget</span>
     </button>
-    <button class="menu-row" onclick="toggleTheme()">
-      <span>🌓</span><span id="themeMenuLabel">Switch to Light Theme</span>
+    <button id="navAch" class="menu-row" onclick="navigateTo('achievements'); refreshAchievements(); openDrawer(false);">
+      <span>🏆</span><span>Achievements</span>
+    </button>
+    <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('photosInput').click(), 120);">
+      <span>🖼️</span><span>Photos & Files</span>
     </button>
 
-    <div class="section-label">Account Chats</div>
+    <div id="pinnedSectionWrap" class="hidden">
+      <div class="section-title">Pinned</div>
+      <div id="pinnedChatsList"></div>
+    </div>
+
+    <div class="section-title">Chats</div>
     <div id="drawerChats" class="chats-scroll"></div>
 
     <div class="drawer-footer">
-      <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openDrawer(false); openAccountModal();">
-        <div id="drawerAvatar" class="avatar-circle">P</div>
-        <div>
-          <div id="drawerName" style="font-size:13px;font-weight:700;">Connect Google Account</div>
-          <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Separate chats & age sync</div>
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0;" onclick="openDrawer(false); openAccountModal();">
+        <div id="pkBadge" class="pk-badge">PK</div>
+        <div style="min-width:0;">
+          <div id="drawerName" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Praneet</div>
+          <div id="drawerSub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Saved until you delete</div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Account & Age Modal -->
+  <!-- Saved Name & Age Modal (Kept until user explicitly deletes name) -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Account & Age Sync</h3>
+      <h3 style="margin:0 0 6px;">Saved Name & Profile</h3>
       <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45;">
-        Each account keeps its own separate chat history.
+        Your name stays saved until you explicitly tap Delete Saved Name or ask to delete it.
       </p>
 
       <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
 
-      <div id="googleAccountChoices">
-        <div class="account-chip" onclick="selectGoogleAccount('Pranit', 'pranit@gmail.com')">
-          <div>
-            <div style="font-weight:700;">Pranit</div>
-            <div style="font-size:11px;color:var(--muted);">pranit@gmail.com</div>
-          </div>
-          <span style="color:#38bdf8;font-weight:700;font-size:12px;">Google</span>
-        </div>
-        <div class="account-chip" onclick="selectGoogleAccount('Switch / Add Account', '')">
-          <div>
-            <div style="font-weight:700;">Use another account</div>
-            <div style="font-size:11px;color:var(--muted);">Custom name & email</div>
-          </div>
-          <span style="color:var(--muted);font-size:14px;">+</span>
-        </div>
-      </div>
-
-      <div id="customAccountFields" class="hidden" style="margin-bottom:10px;">
-        <label class="lbl">Account Name</label>
-        <input type="text" id="customAccName" placeholder="Enter name" />
-        <label class="lbl">Account Email</label>
-        <input type="text" id="customAccEmail" placeholder="Enter email" />
-      </div>
+      <label class="lbl">Your Name</label>
+      <input type="text" id="profileNameInput" placeholder="Enter your name (e.g. Praneet)" />
 
       <label class="lbl">Age</label>
       <input type="number" id="modalAgeInput" min="8" max="100" placeholder="e.g. 17" />
 
-      <div style="display:flex;gap:8px;margin-top:14px;">
-        <button class="btn-primary" style="flex:1;" onclick="confirmAccountAndAge()">Save Account</button>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1;" onclick="saveSavedNameProfile()">Save Name</button>
+        <button class="btn-danger" onclick="deleteSavedName()">Delete Saved Name</button>
         <button class="btn-secondary" onclick="closeAccountModal()">Close</button>
       </div>
     </div>
@@ -530,30 +580,68 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+    const PHOTO_LIMIT_PER_DAY = 50;
 
     let currentView = 'chat';
     let aiStyle = localStorage.getItem('maxai_style') || 'all-rounder';
     let isLightTheme = localStorage.getItem('maxai_theme') === 'light';
+    let nameDeletedFlag = localStorage.getItem('maxai_name_deleted') === 'true';
     let accountData = JSON.parse(localStorage.getItem('maxai_account') || 'null');
 
-    function getAccountStorageKey() {
-      const id = (accountData?.email || accountData?.name || 'guest').toLowerCase().replace(/[^a-z0-9]/g, '_');
-      return 'maxai_sessions_' + id;
+    if (!accountData && !nameDeletedFlag) {
+      accountData = { name: 'Praneet', email: 'praneet@maxai.local', connected: true };
+      localStorage.setItem('maxai_account', JSON.stringify(accountData));
+    }
+
+    function getAccountId() {
+      if (nameDeletedFlag || !accountData?.name) return 'unnamed_user';
+      return (accountData.email || accountData.name).toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getPhotoUsage() {
+      return Number(localStorage.getItem(`maxai_photos_${getAccountId()}_${getTodayKey()}`) || '0');
+    }
+
+    function addPhotoUsage(n) {
+      const next = getPhotoUsage() + n;
+      localStorage.setItem(`maxai_photos_${getAccountId()}_${getTodayKey()}`, String(next));
+      renderQuotaBadge();
+      refreshAchievements();
+    }
+
+    function renderQuotaBadge() {
+      const left = Math.max(0, PHOTO_LIMIT_PER_DAY - getPhotoUsage());
+      const badge = document.getElementById('photoQuotaBadge');
+      if (badge) badge.innerText = `Chats: ∞ · Photos: ${left}/${PHOTO_LIMIT_PER_DAY}`;
     }
 
     let sessions = [];
     let activeSessionId = null;
 
-    function loadSessionsForCurrentAccount() {
-      const key = getAccountStorageKey();
+    function loadSessionsForAccount() {
+      const key = 'maxai_sessions_' + getAccountId();
       sessions = JSON.parse(localStorage.getItem(key) || '[]');
       activeSessionId = sessions[0]?.id || null;
       if (!activeSessionId) {
-        const s = { id: 's_' + Date.now(), title: 'New Chat', messages: [] };
+        const s = { id: 's_' + Date.now(), title: 'New Chat', pinned: false, messages: [] };
         sessions = [s];
         activeSessionId = s.id;
         saveSessions();
       }
+      renderQuotaBadge();
+    }
+
+    function saveSessions() {
+      const key = 'maxai_sessions_' + getAccountId();
+      const clean = sessions.slice(0, 40).map(s => ({
+        ...s,
+        messages: s.messages.map(({ attachments, ...m }) => m)
+      }));
+      localStorage.setItem(key, JSON.stringify(clean));
     }
 
     let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
@@ -561,11 +649,9 @@
     let liveLocation = null;
     let pendingChatAttachments = [];
     let pendingFitAttachments = [];
-    let selectedTempAccount = null;
 
     function applyTheme() {
       document.body.classList.toggle('light-theme', isLightTheme);
-      document.getElementById('themeMenuLabel').innerText = isLightTheme ? 'Switch to Dark Theme' : 'Switch to Light Theme';
       localStorage.setItem('maxai_theme', isLightTheme ? 'light' : 'dark');
     }
     function toggleTheme() {
@@ -576,12 +662,18 @@
     function setAiStyle(style) {
       aiStyle = style;
       localStorage.setItem('maxai_style', style);
-      document.getElementById('styleAllRounder').classList.toggle('active', style === 'all-rounder');
-      document.getElementById('styleThinking').classList.toggle('active', style === 'thinking');
-      document.getElementById('styleRapid').classList.toggle('active', style === 'rapid');
+      document.getElementById('modeAllRounder').classList.toggle('active', style === 'all-rounder');
+      document.getElementById('modeThinking').classList.toggle('active', style === 'thinking');
+      document.getElementById('modeRapid').classList.toggle('active', style === 'rapid');
     }
 
-    // Location is ONLY requested when user taps a travel/location button or asks about going somewhere
+    function togglePlusSheet() {
+      document.getElementById('plusSheet').classList.toggle('hidden');
+    }
+    function closePlusSheet() {
+      document.getElementById('plusSheet').classList.add('hidden');
+    }
+
     function requestLocationForTravel(prefillText = '') {
       if (prefillText && currentView === 'chat') {
         const inp = document.getElementById('chatInput');
@@ -599,7 +691,7 @@
           liveLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           if (locEl) {
             const url = `https://www.google.com/maps?q=${liveLocation.lat},${liveLocation.lng}`;
-            locEl.innerHTML = `Live GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} · <a href="${url}" target="_blank" style="color:var(--accent);">Open Map</a>`;
+            locEl.innerHTML = `Live GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} · <a href="${url}" target="_blank" style="color:var(--emerald);">Open Map</a>`;
           }
         },
         () => {
@@ -611,10 +703,15 @@
 
     function userAskedForLocation(text) {
       const t = (text || '').toLowerCase();
-      return ['location', 'map', 'route', 'jana hai', 'jaana hai', 'kahan', 'where', 'direction', 'rasta', 'nearby', 'aaspas', 'travel', 'seawoods'].some(k => t.includes(k));
+      return ['location', 'map', 'route', 'jana hai', 'jaana hai', 'kahan', 'where', 'direction', 'rasta', 'nearby', 'aaspas', 'travel'].some(k => t.includes(k));
     }
 
-    // Hand-held walking accelerometer step counter (no manual step input)
+    function userAskedToDeleteName(text) {
+      const t = (text || '').toLowerCase();
+      return (t.includes('delete') || t.includes('bhul') || t.includes('forget') || t.includes('hata')) && t.includes('name');
+    }
+
+    // Hand-held walking accelerometer step counter
     let sensorActive = false;
     let lastPeakTime = 0;
     let prevMag = null;
@@ -623,7 +720,6 @@
       if (!sensorActive) return;
       const now = Date.now();
       let score = 0;
-
       if (event.acceleration && event.acceleration.x !== null && event.acceleration.y !== null && event.acceleration.z !== null) {
         const { x, y, z } = event.acceleration;
         score = Math.sqrt(x * x + y * y + z * z);
@@ -633,13 +729,12 @@
         score = prevMag !== null ? Math.abs(g - prevMag) * 2.1 : 0;
         prevMag = g;
       }
-
       if (score > 1.35 && now - lastPeakTime > 340) {
         lastPeakTime = now;
         stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
         localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
         updateStepDisplays();
-        checkTargetAchievements();
+        refreshAchievements();
       }
     }
 
@@ -652,14 +747,11 @@
         updateStepDisplays();
         return;
       }
-      if (!window.DeviceMotionEvent) {
-        alert('Motion sensor not supported on this device.');
-        return;
-      }
+      if (!window.DeviceMotionEvent) return;
       if (typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
-          const perm = await DeviceMotionEvent.requestPermission();
-          if (perm !== 'granted') return;
+          const p = await DeviceMotionEvent.requestPermission();
+          if (p !== 'granted') return;
         } catch (e) { return; }
       }
       sensorActive = true;
@@ -673,7 +765,7 @@
       stepTrackerState.count = 0;
       localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
       updateStepDisplays();
-      checkTargetAchievements();
+      refreshAchievements();
     }
 
     function updateStepDisplays() {
@@ -684,16 +776,13 @@
       if (st) st.innerText = sensorActive ? `Live sensor ON · ${c.toLocaleString()} steps` : `${c.toLocaleString()} steps counted`;
     }
 
-    // Smooth Mic (updates text live without auto-submitting mid-sentence)
+    // Smooth Mic
     let recognition = null;
     let micListening = false;
 
     function toggleVoiceInput() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert('Mic speech recognition is not supported in this browser.');
-        return;
-      }
+      if (!SpeechRec) return;
       const btn = document.getElementById('micBtn');
       if (micListening && recognition) {
         recognition.stop();
@@ -707,63 +796,60 @@
       const inp = document.getElementById('chatInput');
       const prefix = inp.value ? inp.value.trim() + ' ' : '';
 
-      recognition.onstart = () => {
-        micListening = true;
-        btn.classList.add('listening');
-      };
+      recognition.onstart = () => { micListening = true; btn.classList.add('listening'); };
       recognition.onresult = event => {
-        let finalPart = '';
-        let interimPart = '';
+        let finalT = '', interimT = '';
         for (let i = 0; i < event.results.length; i++) {
-          const r = event.results[i];
-          if (r.isFinal) finalPart += r[0].transcript;
-          else interimPart += r[0].transcript;
+          if (event.results[i].isFinal) finalT += event.results[i][0].transcript;
+          else interimT += event.results[i][0].transcript;
         }
-        inp.value = (prefix + finalPart + interimPart).trim();
+        inp.value = (prefix + finalT + interimT).trim();
         inp.focus();
       };
-      recognition.onerror = () => {
-        micListening = false;
-        btn.classList.remove('listening');
-      };
-      recognition.onend = () => {
-        micListening = false;
-        btn.classList.remove('listening');
-        inp.focus();
-      };
+      recognition.onerror = () => { micListening = false; btn.classList.remove('listening'); };
+      recognition.onend = () => { micListening = false; btn.classList.remove('listening'); inp.focus(); };
       recognition.start();
     }
 
+    // Name Persistence Until User Deletes It
+    function getBadgeText(name) {
+      if (!name) return 'AI';
+      if (name.toLowerCase().startsWith('praneet')) return 'PK';
+      const parts = name.trim().split(/\s+/);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    }
+
+    function renderAccountUI() {
+      const activeName = (!nameDeletedFlag && accountData?.name) ? accountData.name : 'No Saved Name';
+      const age = accountData?.age || fitSettings?.age;
+      document.getElementById('drawerName').innerText = activeName;
+      document.getElementById('drawerSub').innerText = nameDeletedFlag
+        ? 'Deleted · Tap to set a name'
+        : (age ? `Saved name · Age ${age}` : 'Saved until you delete');
+      document.getElementById('pkBadge').innerText = nameDeletedFlag ? '--' : getBadgeText(activeName);
+    }
+
     function decodeJwtPayload(token) {
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(atob(base64));
+      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(b64));
     }
 
     function onGoogleLogin(response) {
-      const payload = decodeJwtPayload(response.credential);
-      accountData = { ...(accountData || {}), name: payload.name || 'Google User', email: payload.email || '', connected: true };
+      const p = decodeJwtPayload(response.credential);
+      nameDeletedFlag = false;
+      localStorage.setItem('maxai_name_deleted', 'false');
+      accountData = { ...(accountData || {}), name: p.name || 'Praneet', email: p.email || '', connected: true };
       localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      loadSessionsForCurrentAccount();
+      loadSessionsForAccount();
       renderAccountUI();
       renderSessionList();
       renderMessages();
       closeAccountModal();
     }
 
-    function selectGoogleAccount(name, email) {
-      if (name === 'Switch / Add Account') {
-        selectedTempAccount = null;
-        document.getElementById('customAccountFields').classList.remove('hidden');
-        return;
-      }
-      selectedTempAccount = { name, email, connected: true };
-      document.getElementById('customAccountFields').classList.add('hidden');
-    }
-
     function openAccountModal() {
-      selectedTempAccount = accountData ? { ...accountData } : null;
+      document.getElementById('profileNameInput').value = (!nameDeletedFlag && accountData?.name) ? accountData.name : '';
       document.getElementById('modalAgeInput').value = accountData?.age || fitSettings?.age || '';
-      document.getElementById('customAccountFields').classList.add('hidden');
       document.getElementById('accountModal').classList.remove('hidden');
 
       if (window.google && GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
@@ -778,41 +864,43 @@
       document.getElementById('accountModal').classList.add('hidden');
     }
 
-    function confirmAccountAndAge() {
-      const customName = document.getElementById('customAccName').value.trim();
-      const customEmail = document.getElementById('customAccEmail').value.trim();
+    function saveSavedNameProfile() {
+      const enteredName = document.getElementById('profileNameInput').value.trim();
       const ageVal = document.getElementById('modalAgeInput').value.trim();
 
-      let chosen = selectedTempAccount;
-      if (!chosen && customName) chosen = { name: customName, email: customEmail, connected: true };
-      if (!chosen) chosen = { name: 'Pranit', email: 'pranit@gmail.com', connected: true };
-
-      accountData = {
-        ...(accountData || {}),
-        ...chosen,
-        age: ageVal ? Number(ageVal) : (accountData?.age || '')
-      };
-      localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      if (accountData.age) {
-        fitSettings = { ...(fitSettings || { useSteps: true, useWorkout: true, useWater: true, useMeals: true, stepTarget: 8000, goal: 'Build Muscle & Strength', workoutPlace: 'Gym', budget: 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)', diet: 'Vegetarian' }), age: accountData.age };
-        localStorage.setItem('maxai_fit_settings', JSON.stringify(fitSettings));
+      if (enteredName) {
+        nameDeletedFlag = false;
+        localStorage.setItem('maxai_name_deleted', 'false');
+        accountData = {
+          ...(accountData || {}),
+          name: enteredName,
+          email: accountData?.email || (enteredName.toLowerCase().replace(/[^a-z0-9]/g, '') + '@maxai.local'),
+          age: ageVal ? Number(ageVal) : (accountData?.age || ''),
+          connected: true
+        };
+        localStorage.setItem('maxai_account', JSON.stringify(accountData));
+      } else if (ageVal) {
+        accountData = { ...(accountData || {}), age: Number(ageVal) };
+        localStorage.setItem('maxai_account', JSON.stringify(accountData));
       }
-      loadSessionsForCurrentAccount();
+
+      loadSessionsForAccount();
       renderAccountUI();
       renderSessionList();
       renderMessages();
       closeAccountModal();
     }
 
-    function renderAccountUI() {
-      const nameEl = document.getElementById('drawerName');
-      const ageEl = document.getElementById('drawerAgeSub');
-      const avEl = document.getElementById('drawerAvatar');
-      const displayName = accountData?.name || 'Connect Google Account';
-      const displayAge = accountData?.age || fitSettings?.age;
-      nameEl.innerText = displayName;
-      ageEl.innerText = displayAge ? `${accountData?.email || 'Account'} · Age ${displayAge}` : (accountData?.email || 'Separate chats & age sync');
-      avEl.innerText = displayName.slice(0, 2).toUpperCase();
+    function deleteSavedName() {
+      nameDeletedFlag = true;
+      localStorage.setItem('maxai_name_deleted', 'true');
+      localStorage.removeItem('maxai_account');
+      accountData = null;
+      loadSessionsForAccount();
+      renderAccountUI();
+      renderSessionList();
+      renderMessages();
+      closeAccountModal();
     }
 
     function openDrawer(show) {
@@ -821,17 +909,8 @@
       if (show) renderSessionList();
     }
 
-    function saveSessions() {
-      const key = getAccountStorageKey();
-      const clean = sessions.slice(0, 30).map(s => ({
-        ...s,
-        messages: s.messages.map(({ attachments, ...m }) => m)
-      }));
-      localStorage.setItem(key, JSON.stringify(clean));
-    }
-
     function newChatSession() {
-      const s = { id: 's_' + Date.now(), title: 'New Chat', messages: [] };
+      const s = { id: 's_' + Date.now(), title: 'New Chat', pinned: false, messages: [] };
       sessions.unshift(s);
       activeSessionId = s.id;
       saveSessions();
@@ -848,27 +927,68 @@
       openDrawer(false);
     }
 
+    function togglePinSession(e, id) {
+      e.stopPropagation();
+      const target = sessions.find(s => s.id === id);
+      if (target) target.pinned = !target.pinned;
+      saveSessions();
+      renderSessionList();
+    }
+
     function renderSessionList() {
-      const container = document.getElementById('drawerChats');
-      container.innerHTML = '';
-      sessions.forEach(s => {
-        const div = document.createElement('div');
-        div.className = 'chat-entry' + (s.id === activeSessionId ? ' active' : '');
-        div.innerText = s.title || 'New Chat';
-        div.onclick = () => selectSession(s.id);
-        container.appendChild(div);
-      });
+      const pinnedWrap = document.getElementById('pinnedSectionWrap');
+      const pinnedBox = document.getElementById('pinnedChatsList');
+      const chatsBox = document.getElementById('drawerChats');
+      pinnedBox.innerHTML = '';
+      chatsBox.innerHTML = '';
+
+      const pinned = sessions.filter(s => s.pinned);
+      pinnedWrap.classList.toggle('hidden', pinned.length === 0);
+
+      const makeRow = (s) => {
+        const row = document.createElement('div');
+        row.className = 'chat-row' + (s.id === activeSessionId ? ' active' : '');
+        row.onclick = () => selectSession(s.id);
+
+        const span = document.createElement('span');
+        span.className = 'chat-title-text';
+        span.innerText = s.title || 'New Chat';
+
+        const pin = document.createElement('button');
+        pin.className = 'pin-btn' + (s.pinned ? ' pinned' : '');
+        pin.innerText = s.pinned ? '★' : '☆';
+        pin.title = 'Pin chat';
+        pin.onclick = (ev) => togglePinSession(ev, s.id);
+
+        row.appendChild(span);
+        row.appendChild(pin);
+        return row;
+      };
+
+      pinned.forEach(s => pinnedBox.appendChild(makeRow(s)));
+      sessions.forEach(s => chatsBox.appendChild(makeRow(s)));
     }
 
     function navigateTo(view) {
       currentView = view;
       const isChat = view === 'chat';
+      const isFit = view === 'fit';
+      const isAch = view === 'achievements';
+
       document.getElementById('chatScreen').classList.toggle('hidden', !isChat);
-      document.getElementById('styleBar').classList.toggle('hidden', !isChat);
+      document.getElementById('subbar').classList.toggle('hidden', !isChat);
       document.getElementById('bottomDock').classList.toggle('hidden', !isChat);
-      document.getElementById('fitScreen').classList.toggle('hidden', isChat);
-      document.getElementById('topTitle').innerText = isChat ? 'MAX AI' : 'Fit & Budget Targets';
-      if (!isChat) renderFitView();
+      document.getElementById('fitScreen').classList.toggle('hidden', !isFit);
+      document.getElementById('achievementsScreen').classList.toggle('hidden', !isAch);
+
+      document.getElementById('navChat').classList.toggle('active', isChat);
+      document.getElementById('navFit').classList.toggle('active', isFit);
+      document.getElementById('navAch').classList.toggle('active', isAch);
+
+      document.getElementById('topTitle').innerText = isChat ? 'MAX AI' : (isFit ? 'Fit & Budget' : 'Achievements');
+
+      if (isFit) renderFitView();
+      if (isAch) refreshAchievements();
     }
 
     function renderMarkdown(raw) {
@@ -876,49 +996,42 @@
       return marked.parse(clean);
     }
 
-    function createThinkingElement(styleMode) {
+    function createThinkingCard(modeStyle) {
       const box = document.createElement('div');
       box.className = 'thinking-card';
-      const steps = styleMode === 'thinking'
-        ? ['Step 1: Reading your question & context...', 'Step 2: Breaking down logic & details...', 'Step 3: Structuring a clean response...']
-        : ['Understanding your request...', 'Preparing a clear answer...'];
+      const steps = modeStyle === 'thinking'
+        ? ['Thinking harder through steps...', 'Checking details & edge cases...', 'Formatting clear response...']
+        : ['Preparing response...'];
 
-      box.innerHTML = `
-        <div class="thinking-header"><span class="dot-pulse"></span><span>${styleMode === 'thinking' ? 'MAX AI Thinking...' : 'MAX AI replying...'}</span></div>
-        <div id="liveThinkLog"></div>
-      `;
-      const logEl = box.querySelector('#liveThinkLog');
-      let idx = 0;
-      const pushStep = () => {
-        if (idx < steps.length) {
-          const p = document.createElement('div');
-          p.className = 'thinking-step';
-          p.innerText = '• ' + steps[idx];
-          logEl.appendChild(p);
-          idx++;
+      box.innerHTML = `<div class="thinking-top"><span class="pulse-dot"></span><span>${modeStyle === 'thinking' ? 'Thinking Harder...' : 'MAX AI'}</span></div><div id="tLines"></div>`;
+      const lines = box.querySelector('#tLines');
+      let i = 0;
+      const add = () => {
+        if (i < steps.length) {
+          const d = document.createElement('div');
+          d.className = 'thinking-line';
+          d.innerText = '• ' + steps[i++];
+          lines.appendChild(d);
         }
       };
-      pushStep();
-      const timer = setInterval(pushStep, 750);
-      return { element: box, stop: () => clearInterval(timer) };
+      add();
+      const iv = setInterval(add, 700);
+      return { el: box, stop: () => clearInterval(iv) };
     }
 
     function renderMessages() {
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const emptyEl = document.getElementById('emptyState');
       const streamEl = document.getElementById('chatStream');
-      const quickEl = document.getElementById('quickSuggestions');
 
       if (!session || session.messages.length === 0) {
         emptyEl.classList.remove('hidden');
         streamEl.classList.add('hidden');
-        quickEl.classList.remove('hidden');
         return;
       }
 
       emptyEl.classList.add('hidden');
       streamEl.classList.remove('hidden');
-      quickEl.classList.add('hidden');
       streamEl.innerHTML = '';
 
       session.messages.forEach(m => {
@@ -954,59 +1067,45 @@
         streamEl.appendChild(div);
       });
 
-      streamEl.querySelectorAll('a').forEach(a => {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      });
-
-      if (window.MathJax?.typesetPromise) {
-        MathJax.typesetPromise([streamEl]).catch(() => {});
-      }
+      streamEl.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+      if (window.MathJax?.typesetPromise) MathJax.typesetPromise([streamEl]).catch(() => {});
       const area = document.getElementById('scrollArea');
       area.scrollTop = area.scrollHeight;
     }
 
-    function useQuickPrompt(text) {
-      const inp = document.getElementById('chatInput');
-      inp.value = text;
-      inp.focus();
-    }
-
-    function readFilesIntoList(fileList, targetArray, renderChipsFn) {
+    function readFilesIntoList(fileList, targetArr, renderFn) {
       Array.from(fileList || []).forEach(file => {
+        const isImg = (file.type || '').startsWith('image/');
+        if (isImg) {
+          const queued = pendingChatAttachments.filter(a => a.mimeType?.startsWith('image/')).length + pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/')).length;
+          if (getPhotoUsage() + queued >= PHOTO_LIMIT_PER_DAY) {
+            alert('50 photo scans limit reached for today on this account. Text chats remain unlimited.');
+            return;
+          }
+        }
         if (file.size > 15 * 1024 * 1024) {
           alert(`${file.name} is large; try files under 15MB.`);
           return;
         }
-        const reader = new FileReader();
-        reader.onload = ev => {
+        const r = new FileReader();
+        r.onload = ev => {
           const dataUrl = ev.target.result;
-          targetArray.push({
-            name: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            base64: dataUrl.split(',')[1],
-            dataUrl
-          });
-          renderChipsFn();
+          targetArr.push({ name: file.name, mimeType: file.type || 'application/octet-stream', base64: dataUrl.split(',')[1], dataUrl });
+          renderFn();
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(file);
       });
     }
 
     function renderChatChips() {
       const box = document.getElementById('chatAttachChips');
       box.innerHTML = '';
-      pendingChatAttachments.forEach((a, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip';
-        chip.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removeChatChip(${idx})">✕</button>`;
-        box.appendChild(chip);
+      pendingChatAttachments.forEach((a, i) => {
+        const c = document.createElement('div');
+        c.className = 'attach-chip';
+        c.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="pendingChatAttachments.splice(${i},1);renderChatChips();">✕</button>`;
+        box.appendChild(c);
       });
-    }
-
-    function removeChatChip(idx) {
-      pendingChatAttachments.splice(idx, 1);
-      renderChatChips();
     }
 
     function onChatFilesSelected(e) {
@@ -1017,17 +1116,12 @@
     function renderFitChips() {
       const box = document.getElementById('fitAttachChips');
       box.innerHTML = '';
-      pendingFitAttachments.forEach((a, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip';
-        chip.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removeFitChip(${idx})">✕</button>`;
-        box.appendChild(chip);
+      pendingFitAttachments.forEach((a, i) => {
+        const c = document.createElement('div');
+        c.className = 'attach-chip';
+        c.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="pendingFitAttachments.splice(${i},1);renderFitChips();">✕</button>`;
+        box.appendChild(c);
       });
-    }
-
-    function removeFitChip(idx) {
-      pendingFitAttachments.splice(idx, 1);
-      renderFitChips();
     }
 
     function onFitFilesSelected(e) {
@@ -1036,23 +1130,29 @@
     }
 
     async function sendChatPrompt() {
+      closePlusSheet();
       const inp = document.getElementById('chatInput');
       const btn = document.getElementById('sendBtn');
       const text = inp.value.trim();
       if (!text && pendingChatAttachments.length === 0) return;
 
+      if (userAskedToDeleteName(text)) {
+        nameDeletedFlag = true;
+        localStorage.setItem('maxai_name_deleted', 'true');
+        localStorage.removeItem('maxai_account');
+        accountData = null;
+        renderAccountUI();
+      }
+
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const attsSnap = [...pendingChatAttachments];
+      const photoCount = attsSnap.filter(a => a.mimeType?.startsWith('image/')).length;
       const displayText = text || 'Attached file ke hisaab se madad karo.';
-      const wantsLocation = userAskedForLocation(displayText);
+      const wantsLoc = userAskedForLocation(displayText);
 
       if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
 
-      session.messages.push({
-        role: 'user',
-        text: displayText,
-        attachments: attsSnap
-      });
+      session.messages.push({ role: 'user', text: displayText, attachments: attsSnap });
       renderSessionList();
       renderMessages();
 
@@ -1062,8 +1162,8 @@
       btn.disabled = true;
 
       const streamEl = document.getElementById('chatStream');
-      const thinker = createThinkingElement(aiStyle);
-      streamEl.appendChild(thinker.element);
+      const thinker = createThinkingCard(aiStyle);
+      streamEl.appendChild(thinker.el);
       const area = document.getElementById('scrollArea');
       area.scrollTop = area.scrollHeight;
 
@@ -1080,16 +1180,18 @@
           body: JSON.stringify({
             mode: 'general',
             aiStyle,
-            profile: accountData || {},
-            includeLocation: wantsLocation,
-            liveLocation: wantsLocation ? liveLocation : null,
+            profile: nameDeletedFlag ? {} : (accountData || {}),
+            nameDeleted: nameDeletedFlag,
+            includeLocation: wantsLoc,
+            liveLocation: wantsLoc ? liveLocation : null,
             messages: payloadMsgs
           })
         });
         const data = await res.json();
+        if (res.ok && photoCount > 0) addPhotoUsage(photoCount);
         session.messages.push({ role: 'model', text: data.reply || ('Error: ' + (data.error || 'Could not answer')) });
       } catch (e) {
-        session.messages.push({ role: 'model', text: 'Network error—please check connection or GEMINI_API_KEY.' });
+        session.messages.push({ role: 'model', text: 'Network error—check connection or GEMINI_API_KEY.' });
       } finally {
         thinker.stop();
         saveSessions();
@@ -1114,33 +1216,29 @@
       document.getElementById('stepInputWrap').style.display = fitSettings.useSteps ? 'block' : 'none';
       document.getElementById('waterInputWrap').style.display = fitSettings.useWater ? 'block' : 'none';
       document.getElementById('workoutInputWrap').style.display = fitSettings.useWorkout ? 'block' : 'none';
-      checkTargetAchievements();
     }
 
     function saveFitSettings() {
-      const ageVal = document.getElementById('ageInput').value.trim();
-      const targetVal = Number(document.getElementById('stepTargetInput').value) || 8000;
-
       fitSettings = {
         useSteps: document.getElementById('useSteps').checked,
         useWorkout: document.getElementById('useWorkout').checked,
         useWater: document.getElementById('useWater').checked,
         useMeals: document.getElementById('useMeals').checked,
-        age: ageVal ? Number(ageVal) : (accountData?.age || ''),
-        stepTarget: targetVal,
+        age: document.getElementById('ageInput').value.trim() ? Number(document.getElementById('ageInput').value.trim()) : (accountData?.age || ''),
+        stepTarget: Number(document.getElementById('stepTargetInput').value) || 8000,
         goal: document.getElementById('goal').value,
         workoutPlace: document.getElementById('workoutPlace').value,
         budget: document.getElementById('budget').value,
         diet: document.getElementById('diet').value
       };
       localStorage.setItem('maxai_fit_settings', JSON.stringify(fitSettings));
-
-      if (fitSettings.age) {
-        accountData = { ...(accountData || {}), age: fitSettings.age };
+      if (fitSettings.age && !nameDeletedFlag) {
+        accountData = { ...(accountData || { name: 'Praneet' }), age: fitSettings.age };
         localStorage.setItem('maxai_account', JSON.stringify(accountData));
         renderAccountUI();
       }
       renderFitView();
+      refreshAchievements();
     }
 
     function editFitSettings() {
@@ -1148,40 +1246,41 @@
       document.getElementById('fitDashCard').classList.add('hidden');
     }
 
-    function getAchievedList() {
-      const achieved = [];
+    function refreshAchievements() {
       const steps = Number(stepTrackerState.count) || 0;
       const target = Number(fitSettings?.stepTarget || 8000);
-      const workoutText = (document.getElementById('workoutLogged').value || '').toLowerCase();
+      const wText = (document.getElementById('workoutLogged')?.value || '').toLowerCase();
+      const workoutDone = wText.includes('done') || wText.includes('completed') || wText.includes('finished');
+      const photosUsed = getPhotoUsage();
 
-      if (fitSettings?.useSteps && steps >= target && target > 0) {
-        achieved.push(`Daily Step Target (${steps.toLocaleString()} / ${target.toLocaleString()} steps)`);
-      }
-      if (fitSettings?.useWorkout && (workoutText.includes('done') || workoutText.includes('completed') || workoutText.includes('finished'))) {
-        achieved.push("Today's Workout Session");
-      }
-      return achieved;
-    }
+      const stepMet = steps >= target && target > 0;
+      document.getElementById('achStepDetail').innerText = `${steps.toLocaleString()} / ${target.toLocaleString()} steps`;
+      const sBadge = document.getElementById('achStepBadge');
+      sBadge.innerText = stepMet ? 'Achieved' : 'In Progress';
+      sBadge.classList.toggle('done', stepMet);
 
-    function checkTargetAchievements() {
-      const achieved = getAchievedList();
-      const banner = document.getElementById('congratsBox');
-      if (achieved.length > 0) {
-        banner.classList.remove('hidden');
-        banner.innerHTML = `<strong>Congratulations!</strong> You achieved: <strong>${achieved.join(' & ')}</strong>.`;
-      } else {
-        banner.classList.add('hidden');
-      }
+      document.getElementById('achWorkoutDetail').innerText = workoutDone
+        ? (document.getElementById('workoutLogged')?.value || 'Workout completed')
+        : 'Log "completed / done" in Fit & Budget check-in when finished';
+      const wBadge = document.getElementById('achWorkoutBadge');
+      wBadge.innerText = workoutDone ? 'Achieved' : 'Pending';
+      wBadge.classList.toggle('done', workoutDone);
+
+      document.getElementById('achPhotoDetail').innerText = `${photosUsed} / ${PHOTO_LIMIT_PER_DAY} daily photo scans used`;
+      const pBadge = document.getElementById('achPhotoBadge');
+      pBadge.innerText = photosUsed > 0 ? `${photosUsed} Used` : 'Ready (50 Left)';
+      pBadge.classList.toggle('done', photosUsed > 0);
+
+      document.getElementById('achUpdatedTime').innerText = 'Updated: ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
     async function calculateTargets() {
-      checkTargetAchievements();
       const btn = document.getElementById('calcTargetsBtn');
       const out = document.getElementById('fitPlanResult');
       btn.disabled = true;
       btn.innerText = 'Calculating...';
       out.classList.remove('hidden');
-      out.innerHTML = '<em>Preparing your personalized targets...</em>';
+      out.innerHTML = '<em>Preparing your fit & budget targets...</em>';
 
       const logs = {
         steps: Number(stepTrackerState.count) || 0,
@@ -1189,7 +1288,7 @@
         water: document.getElementById('waterLogged').value,
         workout: document.getElementById('workoutLogged').value
       };
-
+      const photoCount = pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/')).length;
       const msg = {
         role: 'user',
         text: "Give today's recommended targets and budget-friendly ideas for active modules.",
@@ -1203,34 +1302,37 @@
           body: JSON.stringify({
             mode: 'fitness',
             aiStyle,
-            profile: { ...fitSettings, name: accountData?.name || 'Pranit' },
+            profile: { ...fitSettings, name: (!nameDeletedFlag && accountData?.name) ? accountData.name : 'User' },
+            nameDeleted: nameDeletedFlag,
             logs,
             includeLocation: false,
-            achievements: getAchievedList(),
             messages: [msg]
           })
         });
         const data = await res.json();
+        if (res.ok && photoCount > 0) addPhotoUsage(photoCount);
         out.innerHTML = renderMarkdown(data.reply || data.error || 'No response');
         out.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
         pendingFitAttachments = [];
         renderFitChips();
+        refreshAchievements();
         if (window.MathJax?.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
       } catch (e) {
         out.innerText = 'Network error connecting to server.';
       } finally {
         btn.disabled = false;
-        btn.innerText = "Get Today's Targets & Check Progress";
+        btn.innerText = 'Get Fit & Budget Targets';
       }
     }
 
     applyTheme();
     setAiStyle(aiStyle);
-    loadSessionsForCurrentAccount();
+    loadSessionsForAccount();
     renderAccountUI();
     renderSessionList();
     renderMessages();
     updateStepDisplays();
+    refreshAchievements();
   </script>
 </body>
 </html>
