@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MAX AI — Study, Chat & Zero-Guilt Fitness</title>
+  <title>MAX AI — Camera Scanner, Study Chat & Zero-Guilt Fitness</title>
   <style>
     :root {
       --bg: #090d16;
@@ -26,7 +26,6 @@
     }
     .app { width: 100%; max-width: 480px; padding-bottom: 30px; }
 
-    /* Header & Mode Tabs */
     header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
@@ -53,12 +52,11 @@
       color: #042f1a;
     }
 
-    /* Cards & Forms */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
     .row:last-of-type { border-bottom: none; }
     label.lbl { display: block; font-size: 11px; color: var(--muted); margin: 11px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-    select, input[type="text"], input[type="number"], textarea {
+    select, input[type="text"], input[type="number"] {
       width: 100%; background: #0b101b; color: #fff;
       border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 14px; font-family: inherit;
     }
@@ -68,21 +66,33 @@
       padding: 13px; width: 100%; font-size: 14px; margin-top: 12px; cursor: pointer;
     }
     button.sec { background: #1e293b; color: #e2e8f0; border: none; width: auto; padding: 6px 11px; font-size: 12px; margin: 0; border-radius: 8px; cursor: pointer; }
+    button.cam-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
     .hidden { display: none !important; }
 
-    /* Chat Interface */
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
     .chip {
       background: #1e293b; color: #cbd5e1; border: 1px solid var(--border);
       border-radius: 20px; padding: 6px 12px; font-size: 12px; white-space: nowrap; cursor: pointer;
     }
-    .chat-box { display: flex; flex-direction: column; gap: 10px; height: 370px; overflow-y: auto; padding-right: 2px; margin-bottom: 10px; }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; height: 350px; overflow-y: auto; padding-right: 2px; margin-bottom: 10px; }
     .msg { padding: 11px 13px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
     .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; border-bottom-right-radius: 4px; }
+    .msg.user img { max-width: 100%; border-radius: 8px; margin-bottom: 6px; display: block; }
     .msg.ai { background: #0b101b; border: 1px solid var(--border); align-self: flex-start; width: 100%; }
-    .chat-bar { display: flex; gap: 8px; align-items: center; }
-    .chat-bar input { flex: 1; }
-    .chat-bar button { width: auto; margin: 0; padding: 11px 16px; }
+
+    .preview-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0b101b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px; font-size: 12px;
+    }
+    .preview-strip img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
+
+    .chat-bar { display: flex; gap: 6px; align-items: center; }
+    .chat-bar input[type="text"] { flex: 1; }
+    .chat-bar button.primary { width: auto; margin: 0; padding: 11px 14px; }
   </style>
 </head>
 <body>
@@ -92,34 +102,45 @@
         <div class="logo">M</div>
         <div>
           <h1>MAX AI</h1>
-          <p class="sub">Homework Assistant & Zero-Guilt Fit Coach</p>
+          <p class="sub">Camera Scan, All-Topic AI & Zero-Guilt Fit</p>
         </div>
       </div>
       <button class="sec" onclick="clearCurrentChat()">New Chat</button>
     </header>
 
-    <!-- TWO MAIN TABS -->
     <div class="tabs">
-      <button id="tabChat" class="tab-btn active" onclick="switchTab('chat')">💬 AI Chat & Homework</button>
+      <button id="tabChat" class="tab-btn active" onclick="switchTab('chat')">💬 AI Chat & Scan</button>
       <button id="tabFit" class="tab-btn" onclick="switchTab('fit')">🎯 Fit & Budget Targets</button>
     </div>
 
-    <!-- TAB 1: CHATGPT-STYLE HOMEWORK & GENERAL AI -->
+    <!-- TAB 1: CHATGPT-STYLE AI + CAMERA SCAN -->
     <div id="viewChat">
       <div class="card" style="padding:12px;">
         <div class="chips">
           <span class="chip" onclick="quickAsk('Explain Newton\'s 3 laws with simple real-life examples')">📚 Physics Help</span>
           <span class="chip" onclick="quickAsk('Solve step-by-step: 2x^2 - 7x + 3 = 0')">➗ Solve Math</span>
-          <span class="chip" onclick="quickAsk('Summarize this topic in 5 easy exam points: ')">📝 Exam Notes</span>
-          <span class="chip" onclick="quickAsk('Give me a high-protein ₹0 home kitchen meal idea')">🥗 ₹0 Protein Idea</span>
+          <span class="chip" onclick="quickAsk('Explain this topic clearly from basics to exam level: ')">📝 Study Topic</span>
+          <span class="chip" onclick="quickAsk('Give me a high-protein ₹0 home kitchen meal idea')">🥗 ₹0 Protein</span>
         </div>
 
         <div id="generalChatBox" class="chat-box">
-          <div class="msg ai">Hey! I'm MAX AI. Ask me any homework question (Math, Physics, Chemistry, English, Coding) or anything else—just like ChatGPT.</div>
+          <div class="msg ai">Hey! Ask me ANY question on any topic—or tap 📷 Scan to snap a photo of a homework question and get a step-by-step answer.</div>
         </div>
 
+        <div id="imagePreviewBox" class="preview-strip hidden">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img id="previewThumb" src="" alt="Scanned question" />
+            <span>Question photo attached</span>
+          </div>
+          <button class="sec" onclick="clearAttachedImage()">Remove</button>
+        </div>
+
+        <!-- Hidden camera/file input -->
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImagePicked(event)" />
+
         <div class="chat-bar">
-          <input type="text" id="generalInput" placeholder="Ask homework, coding, or anything..." onkeydown="if(event.key==='Enter') sendGeneralChat()" />
+          <button type="button" class="cam-btn" onclick="document.getElementById('cameraInput').click()" title="Scan Question with Camera">📷 Scan</button>
+          <input type="text" id="generalInput" placeholder="Ask anything or add note for photo..." onkeydown="if(event.key==='Enter') sendGeneralChat()" />
           <button id="generalSendBtn" class="primary" onclick="sendGeneralChat()">Send</button>
         </div>
       </div>
@@ -127,7 +148,6 @@
 
     <!-- TAB 2: ZERO-GUILT FITNESS & BUDGET TARGETS -->
     <div id="viewFit" class="hidden">
-      <!-- ONE-TIME PREFERENCES -->
       <div id="setupCard" class="card">
         <h3 style="margin:0 0 4px;">Set Your Focus Once</h3>
         <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Only active modules get calculated. Zero BMI pressure.</p>
@@ -168,7 +188,6 @@
         <button class="primary" onclick="saveSetup()">Save Preferences</button>
       </div>
 
-      <!-- DAILY TARGET GENERATOR & FOLLOW-UP -->
       <div id="dashCard" class="card hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <h3 style="margin:0;">Today's Targets</h3>
@@ -197,6 +216,7 @@
     let profile = JSON.parse(localStorage.getItem('fitProfile') || 'null');
     let generalHistory = [];
     let fitHistory = [];
+    let attachedImage = null; // { base64, mimeType, dataUrl }
 
     function switchTab(tab) {
       activeTab = tab;
@@ -240,11 +260,44 @@
       document.getElementById('dashCard').classList.add('hidden');
     }
 
-    function addBubble(boxId, role, text) {
+    function handleImagePicked(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        attachedImage = {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          dataUrl
+        };
+        document.getElementById('previewThumb').src = dataUrl;
+        document.getElementById('imagePreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachedImage() {
+      attachedImage = null;
+      document.getElementById('cameraInput').value = '';
+      document.getElementById('imagePreviewBox').classList.add('hidden');
+    }
+
+    function addBubble(boxId, role, text, imgDataUrl = null) {
       const box = document.getElementById(boxId);
       const div = document.createElement('div');
       div.className = 'msg ' + role;
-      div.innerText = text;
+      if (imgDataUrl) {
+        const img = document.createElement('img');
+        img.src = imgDataUrl;
+        div.appendChild(img);
+      }
+      if (text) {
+        const span = document.createElement('span');
+        span.innerText = text;
+        div.appendChild(span);
+      }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -258,8 +311,9 @@
     function clearCurrentChat() {
       if (activeTab === 'chat') {
         generalHistory = [];
+        clearAttachedImage();
         document.getElementById('generalChatBox').innerHTML =
-          '<div class="msg ai">Fresh chat started! Ask any homework, coding, or everyday question.</div>';
+          '<div class="msg ai">Fresh chat started! Ask any question or tap 📷 Scan to snap a question.</div>';
       } else {
         fitHistory = [];
         document.getElementById('fitChatBox').innerHTML = '';
@@ -271,14 +325,24 @@
       const input = document.getElementById('generalInput');
       const btn = document.getElementById('generalSendBtn');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !attachedImage) return;
+
+      const currentImg = attachedImage;
+      const displayText = text || 'Solve this scanned question step-by-step.';
 
       input.value = '';
+      clearAttachedImage();
       btn.disabled = true;
       btn.innerText = '...';
 
-      generalHistory.push({ role: 'user', text });
-      addBubble('generalChatBox', 'user', text);
+      const userMsgObj = {
+        role: 'user',
+        text: displayText,
+        ...(currentImg ? { imageBase64: currentImg.base64, mimeType: currentImg.mimeType } : {})
+      };
+
+      generalHistory.push(userMsgObj);
+      addBubble('generalChatBox', 'user', displayText, currentImg?.dataUrl || null);
 
       try {
         const res = await fetch('/api/plan', {
@@ -291,7 +355,7 @@
         generalHistory.push({ role: 'model', text: reply });
         addBubble('generalChatBox', 'ai', reply);
       } catch (e) {
-        addBubble('generalChatBox', 'ai', 'Network error—check your Vercel GEMINI_API_KEY.');
+        addBubble('generalChatBox', 'ai', 'Network error—check your connection or Vercel GEMINI_API_KEY.');
       } finally {
         btn.disabled = false;
         btn.innerText = 'Send';
