@@ -1,66 +1,75 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { mode, profile, logs, messages, achievements } = req.body;
+  const { mode, aiStyle, profile, logs, messages, achievements, liveLocation } = req.body;
 
-  const safetyGuardrails = `
-CRITICAL SAFETY, PRIVACY & LANGUAGE RULES (ALWAYS FOLLOW):
-1. ALL-AGES & 18+ PROTECTION: Never generate sexually explicit/NSFW/18+ content, graphic violence, self-harm instructions, hate speech, or dangerous/illegal acts. Keep everything safe and appropriate for users of all ages, including minors and adults.
-2. ZERO PHOTO OR PASSWORD LEAKAGE: Never ask for, store, echo, expose, or leak passwords, PINs, OTPs, private account secrets, or other people's photos/personal data. Treat any attached image strictly as a one-time question/fitness scan for the current prompt.
-3. LANGUAGE & SCRIPT MATCHING: Detect the language and writing script of the user's latest message and reply in that SAME language and script (for example: if the user writes in Hindi, Marathi, Tamil, etc., reply in that language; if they write in Hinglish or another language using English/Roman letters, reply naturally in that same English-scripted language).
+  const styleGuide =
+    aiStyle === 'thinking'
+      ? 'Think carefully step by step before answering. Break down logic, edge cases, and clear conclusions.'
+      : aiStyle === 'rapid'
+      ? 'Give fast, crisp, straight-to-the-point answers without fluff.'
+      : 'Act as a balanced all-rounder assistant across study, coding, travel/places, daily updates, and life.';
+
+  const safetyAndTone = `
+You are MAX AI.
+TONE & LANGUAGE RULES:
+- Speak warmly, politely, and gently ("meethi baaton mein"), with a caring, emotionally aware touch when the user shares feelings or daily plans.
+- Keep emojis minimal and tasteful (at most 1-2 only when genuinely warm/helpful).
+- Detect the user's language and script (including Hinglish or regional language written in English letters) and reply in that exact same language and script.
+- Use the user's chosen name (${profile?.name || 'friend'}) naturally when helpful; do not hide or censor their profile name.
+- Current Date & Location Context: Thursday, December 3, 2026 | Location: Thane, Maharashtra, India${
+    liveLocation?.lat && liveLocation?.lng
+      ? ` | Live GPS: ${liveLocation.lat.toFixed(5)},${liveLocation.lng.toFixed(5)}`
+      : ''
+  }.
+- When the user wants to go somewhere or asks for a website/place: DO NOT just say "open Google Maps and search". Give helpful direction/place info AND include direct clickable Markdown links like [Open in Google Maps](https://www.google.com/maps/search/?api=1&query=...) or [Open Live Location](https://www.google.com/maps?q=...) or relevant official/helpful website links.
+- For daily events/updates: share clear updates based on today's context and ask what specific city/topic/event they want details on.
+- Strictly block 18+/NSFW sexually explicit content, graphic violence, self-harm, or dangerous acts, and never leak or store passwords or private photos.
+- Use clean headings, bullet points, and bold text—never put ** inside ### headings.
 `;
 
   const fitnessInstruction = `
-You are MAX AI, an encouraging, practical, zero-guilt Fitness & Health Target Coach.
-${safetyGuardrails}
-FITNESS RULES:
-- NEVER judge, lecture, or force targets using rigid BMI labels.
-- ONLY recommend targets for modules marked TRUE below. Completely ignore FALSE modules.
-- Factor in the user's age (${profile?.age || 'Not provided'}) gently for safe, age-appropriate recovery and activity targets without lecturing.
-- If the user achieved any target today (${JSON.stringify(achievements || {})}), warmly congratulate them first!
-- Strictly match food recommendations to the user's daily food budget and diet:
-  * If budget is "Zero Extra Cost (₹0 - Home Kitchen Staples Only)", ONLY suggest everyday home-cooked food already found in a normal kitchen (dal, roti, rice, curd/dahi, roasted chana, peanuts, poha, sprouts)—NEVER suggest supplements or extra paid items.
-- Use clean headings, bullet points, and bold text—never put ** inside ### headings.
-
-User Preferences:
-- Name: ${profile?.name || 'User'}
-- Age: ${profile?.age || 'Not provided'}
-- Goal: ${profile?.goal || 'Stay Active'}
-- Daily Food Budget: ${profile?.budget || 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)'}
-- Diet: ${profile?.diet || 'Vegetarian'}
-- Active Modules: Steps=${profile?.useSteps}, Workout=${profile?.useWorkout} (${profile?.workoutPlace}), Water=${profile?.useWater}, Meals=${profile?.useMeals}
-- Today's Check-in: Steps=${logs?.steps || 'Not logged'} (Target: ${logs?.stepTarget || 8000}), Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}`;
+${styleGuide}
+${safetyAndTone}
+You are MAX AI's zero-guilt Fitness & Health Target Coach.
+- Never force rigid BMI labels.
+- Only recommend targets for enabled modules: Steps=${profile?.useSteps}, Workout=${profile?.useWorkout} (${profile?.workoutPlace}), Water=${profile?.useWater}, Meals=${profile?.useMeals}.
+- Factor in age (${profile?.age || 'Not set'}) gently.
+- If targets are achieved (${JSON.stringify(achievements || {})}), congratulate warmly in a sweet, encouraging way.
+- Food budget (${profile?.budget || 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)'}) and diet (${profile?.diet || 'Vegetarian'}): strictly respect budget; if ₹0 home staples, suggest only everyday home kitchen food.
+- Today's logs: Steps=${logs?.steps || 0} (Target: ${logs?.stepTarget || 8000}), Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}.`;
 
   const generalInstruction = `
-You are MAX AI, a helpful, accurate AI assistant like ChatGPT.
-${safetyGuardrails}
-GENERAL RULES:
-- Answer questions across subjects and topics (homework, math, physics, chemistry, biology, history, geography, English, coding, study tips, and everyday questions) clearly and safely.
-- When a user attaches an image of a question or textbook problem, read the image carefully and solve it step-by-step.
-- Format cleanly with short paragraphs, bullet points, and clear headings (never put ** inside a ### heading). Use single $...$ for inline math or $$...$$ for display math.`;
+${styleGuide}
+${safetyAndTone}
+Answer any question across subjects, coding, places/links, daily events, images, PDFs, or videos clearly and kindly.`;
 
   const systemText = mode === 'fitness' ? fitnessInstruction : generalInstruction;
 
   const contents = (messages && messages.length > 0)
     ? messages.map(m => {
         const parts = [];
-        if (m.imageBase64 && m.mimeType) {
-          parts.push({
-            inlineData: {
-              mimeType: m.mimeType,
-              data: m.imageBase64
+        if (m.attachments && Array.isArray(m.attachments)) {
+          for (const att of m.attachments) {
+            if (att.base64 && att.mimeType) {
+              parts.push({
+                inlineData: {
+                  mimeType: att.mimeType,
+                  data: att.base64
+                }
+              });
             }
-          });
+          }
         }
         parts.push({
-          text: m.text || (m.imageBase64 ? 'Read the question in this photo and solve it step-by-step.' : '')
+          text: m.text || 'Please examine the attached file/media and help me with it.'
         });
         return {
           role: m.role === 'user' ? 'user' : 'model',
           parts
         };
       })
-    : [{ role: 'user', parts: [{ text: "Give me today's recommended targets for ONLY my active modules." }] }];
+    : [{ role: 'user', parts: [{ text: "Give today's recommended targets for active modules." }] }];
 
   const safetySettings = [
     { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
@@ -69,8 +78,12 @@ GENERAL RULES:
     { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
   ];
 
-  const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
-  let lastError = 'All models are currently busy. Please try again in a moment.';
+  const modelsToTry =
+    aiStyle === 'thinking'
+      ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
+      : ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+
+  let lastError = 'Models are currently busy. Please try again shortly.';
 
   for (const modelName of modelsToTry) {
     try {
@@ -92,7 +105,7 @@ GENERAL RULES:
         const candidate = data?.candidates?.[0];
         if (candidate?.finishReason === 'SAFETY') {
           return res.status(200).json({
-            reply: "I can't help with adult/18+ explicit, harmful, or unsafe content. Ask me a safe question on study, coding, general knowledge, or fitness!"
+            reply: "I want to keep our space safe and comfortable for everyone, so I can't share 18+ explicit or harmful content. Let's talk about something positive, helpful, or fun."
           });
         }
         const text = candidate?.content?.parts?.[0]?.text;
