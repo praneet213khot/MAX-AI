@@ -1,7 +1,11 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { mode, aiStyle, profile, logs, messages, achievements, liveLocation, includeLocation } = req.body;
+  const { mode, aiStyle, profile, logs, messages, achievements, liveLocation, includeLocation, nameDeleted } = req.body;
+
+  const userNameRule = nameDeleted
+    ? 'The user has deleted their saved name. Do NOT call them by any previous name until they share a new one.'
+    : `Remember and use the user's saved name (${profile?.name || 'Praneet'}) naturally when helpful. Keep using this name until the user explicitly asks to delete/forget their name.`;
 
   const styleGuide =
     aiStyle === 'thinking'
@@ -12,16 +16,16 @@ export default async function handler(req, res) {
 
   const locationRule =
     includeLocation && liveLocation?.lat && liveLocation?.lng
-      ? `The user explicitly asked about location/travel/nearby places. Current GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} (Panvel/Navi Mumbai/Maharashtra area). Give helpful route/place info and clickable Google Maps links.`
+      ? `The user explicitly asked about location/travel/nearby places. Current GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)}. Give helpful route/place info and clickable Google Maps links.`
       : `Do NOT mention GPS coordinates, latitude/longitude, or Google Maps unless the user specifically asks about location, directions, travel, or nearby places.`;
 
   const safetyAndTone = `
 You are MAX AI.
 TONE, FORMAT & SAFETY RULES:
-- Speak warmly, politely, and naturally ("meethi baaton mein") like a smart friend. Keep emojis light and clean.
+- ${userNameRule}
+- Speak warmly, politely, and naturally ("meethi baaton mein") like a friendly assistant. Keep emojis light and clean.
 - Match the user's exact language and script (Hindi, Marathi, English, or Hinglish/Romanized regional language).
-- Use the user's name (${profile?.name || 'Pranit'}) naturally when helpful.
-- Today's date: Thursday, December 3, 2026 (Panvel, Maharashtra, India). For real-time breaking news or local road/venue updates, share what is known and note when live local verification is needed rather than guessing blindly.
+- Today's date: Thursday, December 3, 2026 (Panvel, Maharashtra, India). For real-time breaking news or local event schedules, share what is known and note when live local verification is needed rather than guessing blindly.
 - ${locationRule}
 - Never generate 18+/NSFW sexually explicit content, graphic violence, self-harm, or unsafe advice, and never leak or store passwords or private photos.
 - Structure answers neatly with clear headings, short paragraphs, and bullet points (never put ** inside ### headings). Use $...$ for inline math and $$...$$ for display math.
@@ -30,11 +34,10 @@ TONE, FORMAT & SAFETY RULES:
   const fitnessInstruction = `
 ${styleGuide}
 ${safetyAndTone}
-You are MAX AI's zero-guilt Fitness & Health Target Coach.
+You are MAX AI's zero-guilt Fitness & Budget Coach.
 - Never force rigid BMI labels.
 - Only recommend targets for enabled modules: Steps=${profile?.useSteps}, Workout=${profile?.useWorkout} (${profile?.workoutPlace}), Water=${profile?.useWater}, Meals=${profile?.useMeals}.
 - Factor in age (${profile?.age || 'Not set'}) gently.
-- If targets are achieved (${JSON.stringify(achievements || {})}), congratulate warmly.
 - Budget (${profile?.budget || 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)'}) and diet (${profile?.diet || 'Vegetarian'}): strictly respect budget; if ₹0 home staples, suggest only everyday home kitchen food.
 - Logs: Steps=${logs?.steps || 0} (Target: ${logs?.stepTarget || 8000}), Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}.`;
 
@@ -77,15 +80,14 @@ Answer any question clearly, smartly, and with great formatting.`;
     { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
   ];
 
-  // Order models by speed/style so responses feel snappy and reliable
   const modelsToTry =
     aiStyle === 'rapid'
-      ? ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']
+      ? ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash']
       : aiStyle === 'thinking'
-      ? ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite']
-      : ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+      ? ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-4-hydrogen']
+      : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 
-  let lastError = 'Models are currently busy. Please try again shortly.';
+  let lastError = 'All models hit quota or are temporarily busy. Check AI Studio quota or add a fresh GEMINI_API_KEY in Vercel.';
 
   for (const modelName of modelsToTry) {
     try {
@@ -117,7 +119,7 @@ Answer any question clearly, smartly, and with great formatting.`;
       }
 
       lastError = data?.error?.message || `Error from ${modelName}`;
-      if (response.status === 429 || response.status === 503 || response.status >= 500) {
+      if (response.status === 429 || response.status === 503 || response.status >= 500 || /quota|rate limit/i.test(lastError)) {
         continue;
       } else {
         return res.status(response.status).json({ error: lastError });
@@ -127,5 +129,7 @@ Answer any question clearly, smartly, and with great formatting.`;
     }
   }
 
-  return res.status(503).json({ error: lastError });
+  return res.status(429).json({
+    error: `Daily API quota reached on current models (${lastError}).`
+  });
 }
