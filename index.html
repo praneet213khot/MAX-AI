@@ -28,12 +28,23 @@
       --muted: #9ca3af;
       --border: rgba(255, 255, 255, 0.1);
     }
+    body.light-theme {
+      --bg: #f8fafc;
+      --drawer: #ffffff;
+      --surface: #ffffff;
+      --elevated: #e2e8f0;
+      --accent: #2563eb;
+      --emerald: #059669;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; height: 100dvh; width: 100%;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
+      overflow: hidden; transition: background 0.2s, color 0.2s;
     }
 
     .app {
@@ -55,23 +66,36 @@
     .brand-row { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; }
     .logo-mark { width: 30px; height: 30px; flex-shrink: 0; }
 
+    .style-pills {
+      display: flex; gap: 6px; padding: 0 16px 8px; flex-shrink: 0;
+    }
+    .style-pill {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .style-pill.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+
     .scroll-area {
-      flex: 1; overflow-y: auto; padding: 12px 16px;
+      flex: 1; overflow-y: auto; padding: 8px 16px 12px;
       display: flex; flex-direction: column;
     }
     .empty-center {
       flex: 1; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; text-align: center; padding: 24px 12px; gap: 10px;
+      align-items: center; text-align: center; padding: 20px 12px; gap: 8px;
     }
-    .empty-title { font-size: 22px; font-weight: 700; margin: 0; }
-    .empty-sub { font-size: 14px; color: var(--muted); max-width: 350px; margin: 0; line-height: 1.5; }
+    .empty-title { font-size: 21px; font-weight: 700; margin: 0; }
+    .empty-sub { font-size: 13px; color: var(--muted); max-width: 350px; margin: 0; line-height: 1.5; }
 
-    .chat-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
+    .chat-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
     .msg { padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
-    .msg.user { background: var(--elevated); align-self: flex-end; max-width: 85%; white-space: pre-wrap; }
-    .msg.user img { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
+    .msg.user { background: var(--elevated); align-self: flex-end; max-width: 86%; white-space: pre-wrap; }
+    .msg.user img, .msg.user video { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
     .msg.ai { background: var(--surface); border: 1px solid var(--border); width: 100%; }
-    .msg.ai h1, .msg.ai h2, .msg.ai h3 { margin: 10px 0 6px; font-size: 15px; color: #60a5fa; }
+    .msg.ai a { color: #60a5fa; font-weight: 600; text-decoration: underline; }
+    body.light-theme .msg.ai a { color: #1d4ed8; }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 { margin: 10px 0 6px; font-size: 15px; color: var(--accent); }
     .msg.ai h1:first-child, .msg.ai h2:first-child, .msg.ai h3:first-child { margin-top: 0; }
     .msg.ai p { margin: 0 0 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
@@ -79,8 +103,8 @@
     .msg.ai li { margin-bottom: 4px; }
 
     .congrats-banner {
-      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(59,130,246,0.22));
-      border: 1px solid rgba(16,185,129,0.55); border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(59,130,246,0.2));
+      border: 1px solid rgba(16,185,129,0.5); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.45;
     }
 
@@ -103,39 +127,51 @@
     }
     .btn-primary {
       background: var(--accent); color: #fff; font-weight: 700; border: none;
-      border-radius: 12px; padding: 12px 16px; font-size: 14px; cursor: pointer;
+      border-radius: 12px; padding: 11px 15px; font-size: 14px; cursor: pointer;
     }
     .btn-secondary {
       background: var(--elevated); color: var(--text); font-weight: 600;
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
-      font-size: 13px; cursor: pointer;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+      font-size: 12px; cursor: pointer;
     }
     .btn-fit {
       background: var(--emerald); color: #032619; font-weight: 700; border: none;
-      border-radius: 12px; padding: 10px 14px; font-size: 13px; cursor: pointer;
+      border-radius: 12px; padding: 9px 13px; font-size: 12px; cursor: pointer;
     }
 
     .bottom-dock { padding: 8px 16px 14px; background: var(--bg); flex-shrink: 0; }
-    .quick-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .quick-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
     .quick-item {
-      display: flex; align-items: center; gap: 10px; padding: 6px 4px;
-      font-size: 14px; color: #e5e7eb; cursor: pointer; border-radius: 10px;
+      display: flex; align-items: center; gap: 10px; padding: 5px 4px;
+      font-size: 13px; color: var(--text); cursor: pointer; border-radius: 10px;
     }
     .quick-item:active { background: var(--surface); }
-    .img-preview {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px;
+
+    .attach-chips {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
     }
-    .img-preview img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
-    .composer-pill {
-      display: flex; align-items: center; gap: 8px;
+    .attach-chip {
+      display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 26px; padding: 6px 8px 6px 12px;
+      border-radius: 10px; padding: 5px 9px; font-size: 12px;
+    }
+
+    .composer-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 5px 7px 5px 10px;
     }
     .composer-pill input {
       flex: 1; background: transparent; border: none; color: var(--text);
-      font-size: 15px; outline: none; padding: 6px 4px;
+      font-size: 15px; outline: none; padding: 6px 4px; min-width: 0;
+    }
+    .mic-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--elevated); color: var(--text); font-size: 15px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: #ef4444; color: #fff; border-color: #ef4444;
     }
     .send-circle {
       width: 38px; height: 38px; border-radius: 50%; border: none;
@@ -145,27 +181,27 @@
 
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 85vw;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 85vw;
       background: var(--drawer); border-right: 1px solid var(--border); z-index: 50;
       display: flex; flex-direction: column; padding: 14px; gap: 6px;
     }
-    .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .menu-row {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-      border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
-      color: #f3f4f6; background: transparent; border: none; width: 100%; text-align: left;
+      border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text); background: transparent; border: none; width: 100%; text-align: left;
     }
     .menu-row:hover, .menu-row.active { background: var(--elevated); }
     .section-label {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      margin: 8px 10px 4px; letter-spacing: 0.3px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      margin: 8px 10px 4px; letter-spacing: 0.3px; text-transform: uppercase;
     }
     .chats-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .chat-entry {
-      padding: 9px 12px; border-radius: 10px; font-size: 13px; color: #d1d5db;
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; color: var(--text);
       cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .chat-entry.active { background: var(--elevated); color: #fff; font-weight: 600; }
+    .chat-entry.active { background: var(--elevated); font-weight: 700; }
     .drawer-footer {
       display: flex; align-items: center; justify-content: space-between;
       padding-top: 10px; border-top: 1px solid var(--border);
@@ -212,14 +248,24 @@
           <span id="topTitle">MAX AI</span>
         </div>
       </div>
-      <button class="circle-btn" onclick="newChatSession()" title="New Chat">✎</button>
+      <div style="display:flex;gap:6px;">
+        <button class="circle-btn" onclick="toggleTheme()" title="Light / Dark Theme">🌓</button>
+        <button class="circle-btn" onclick="newChatSession()" title="New Chat">✎</button>
+      </div>
+    </div>
+
+    <!-- Thinking / Rapid / All-Rounder Mode Bar -->
+    <div id="styleBar" class="style-pills">
+      <button id="styleAllRounder" class="style-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
+      <button id="styleThinking" class="style-pill" onclick="setAiStyle('thinking')">Thinking</button>
+      <button id="styleRapid" class="style-pill" onclick="setAiStyle('rapid')">Rapid</button>
     </div>
 
     <div id="scrollArea" class="scroll-area">
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
           <p class="empty-title">What can I help with?</p>
-          <p class="empty-sub">Ask in any language, scan a question photo, or open Fit & Budget Targets from the 3-line menu.</p>
+          <p class="empty-sub">Ask anything, get live location & links, attach photos/PDFs/videos, or use mic.</p>
         </div>
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
@@ -227,26 +273,21 @@
       <div id="fitScreen" class="hidden">
         <div id="congratsBox" class="congrats-banner hidden"></div>
 
-        <!-- Google Account & Sensor Step Counter Card -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <h3 style="margin:0 0 3px;">Google Account & Real Step Counter</h3>
-              <div id="fitSyncStatus" style="font-size:12px;color:var(--muted);">Uses phone motion sensor or manual steps (never faked)</div>
+              <h3 style="margin:0 0 3px;">Live Hand-Held Step Sensor</h3>
+              <div id="fitSyncStatus" style="font-size:12px;color:var(--muted);">Counts real steps while holding phone & walking</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="stepSensorBtn" class="btn-fit" onclick="toggleSensorStepCounter()">Start Step Sensor</button>
-              <button class="btn-secondary" onclick="document.getElementById('fitImgFile').click()">📷 Scan</button>
+              <button class="btn-secondary" onclick="fetchLiveLocation(true)">📍 Live Location</button>
+              <button class="btn-secondary" onclick="document.getElementById('fitMediaFile').click()">📎 File</button>
             </div>
           </div>
-          <input type="file" id="fitImgFile" accept="image/*" capture="environment" class="hidden" onchange="onFitImageSelected(event)" />
-          <div id="fitImgPreview" class="img-preview hidden" style="margin-top:10px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <img id="fitImgThumb" src="" alt="Fit scan" />
-              <span>Fitness / meal photo attached</span>
-            </div>
-            <button class="btn-secondary" style="padding:5px 10px;" onclick="clearFitImg()">Remove</button>
-          </div>
+          <div id="liveLocText" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
+          <input type="file" id="fitMediaFile" accept="image/*,video/*,application/pdf" multiple class="hidden" onchange="onFitFilesSelected(event)" />
+          <div id="fitAttachChips" class="attach-chips" style="margin-top:8px;"></div>
         </div>
 
         <div id="fitSetupCard" class="card">
@@ -301,9 +342,12 @@
             <button class="btn-secondary" onclick="editFitSettings()">Edit Preferences</button>
           </div>
 
-          <div id="stepInputWrap">
-            <label class="lbl">Steps Today (Real Sensor or Manual Count)</label>
-            <input type="number" id="stepsLogged" placeholder="0" oninput="onManualStepsChange()" />
+          <div id="stepInputWrap" style="margin-top:10px;">
+            <label class="lbl">Live Sensor Steps (Auto-counted, no manual typing)</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 12px;">
+              <strong id="sensorStepsDisplay" style="font-size:16px;">0 steps</strong>
+              <button class="btn-secondary" style="padding:5px 10px;" onclick="resetSensorSteps()">Reset</button>
+            </div>
           </div>
 
           <div id="waterInputWrap">
@@ -325,32 +369,29 @@
       </div>
     </div>
 
+    <!-- Bottom Dock: Quick Actions + Gallery/PDF/Video/Image Attachment + Fast Mic + Input -->
     <div id="bottomDock" class="bottom-dock">
       <div id="quickSuggestions" class="quick-rows">
-        <div class="quick-item" onclick="useQuickPrompt('Explain this study topic clearly with examples: ')">
+        <div class="quick-item" onclick="useQuickPrompt('Mujhe abhi yahan jaana hai, live location aur best route/links batao: ')">
+          <span>📍</span><span>Live location & where to go</span>
+        </div>
+        <div class="quick-item" onclick="useQuickPrompt('Aaj ke daily events aur updates ke baare mein batao')">
+          <span>📅</span><span>Daily events & updates</span>
+        </div>
+        <div class="quick-item" onclick="useQuickPrompt('Is topic ko aasan aur meethi bhasha mein samjhao: ')">
           <span>🎓</span><span>Learn something</span>
         </div>
-        <div class="quick-item" onclick="document.getElementById('cameraFile').click()">
-          <span>📷</span><span>Scan a question with camera</span>
-        </div>
-        <div class="quick-item" onclick="useQuickPrompt('Help me write or improve: ')">
-          <span>✍️</span><span>Write or edit</span>
-        </div>
       </div>
 
-      <div id="imgPreviewBox" class="img-preview hidden">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <img id="imgThumb" src="" alt="Preview" />
-          <span>Photo attached (kept private)</span>
-        </div>
-        <button class="btn-secondary" style="padding:5px 10px;" onclick="clearImg()">Remove</button>
-      </div>
+      <div id="chatAttachChips" class="attach-chips"></div>
 
-      <input type="file" id="cameraFile" accept="image/*" capture="environment" class="hidden" onchange="onImageSelected(event)" />
+      <!-- Gallery, Drive, PDF, Video, Image picker (no forced camera-only attribute) -->
+      <input type="file" id="galleryMediaFile" accept="image/*,video/*,application/pdf" multiple class="hidden" onchange="onChatFilesSelected(event)" />
 
       <div class="composer-pill">
-        <button class="circle-btn" style="width:32px;height:32px;font-size:18px;border:none;background:transparent;" onclick="document.getElementById('cameraFile').click()" title="Scan Photo">+</button>
-        <input type="text" id="chatInput" placeholder="Ask in any language..." onkeydown="if(event.key==='Enter') sendChatPrompt()" />
+        <button class="circle-btn" style="width:32px;height:32px;font-size:18px;border:none;background:transparent;" onclick="document.getElementById('galleryMediaFile').click()" title="Add Image, PDF or Video">+</button>
+        <input type="text" id="chatInput" placeholder="Ask MAX AI..." onkeydown="if(event.key==='Enter') sendChatPrompt()" />
+        <button id="micBtn" class="mic-btn" onclick="toggleVoiceInput()" title="Voice Mic">🎤</button>
         <button id="sendBtn" class="send-circle" onclick="sendChatPrompt()">➤</button>
       </div>
     </div>
@@ -376,20 +417,20 @@
       <button class="circle-btn" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
     </div>
 
-    <button id="navChat" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
-      <span>💬</span><span>AI Chat</span>
+    <button class="menu-row" onclick="navigateTo('chat'); fetchLiveLocation(true); openDrawer(false);">
+      <span>📍</span><span>Live Location & Map Links</span>
     </button>
-    <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('cameraFile').click(), 120);">
-      <span>📷</span><span>Camera Question Scanner</span>
+    <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('galleryMediaFile').click(), 120);">
+      <span>📁</span><span>Add Photo, PDF or Video</span>
     </button>
     <button id="navFit" class="menu-row" onclick="navigateTo('fit'); openDrawer(false);">
-      <span>🎯</span><span>Zero-Guilt Fit & Budget</span>
+      <span>🎯</span><span>Fit, Sensor Steps & Budget</span>
     </button>
-    <button class="menu-row" onclick="navigateTo('fit'); checkTargetAchievements(); openDrawer(false);">
-      <span>🏆</span><span>Target Achievements</span>
+    <button class="menu-row" onclick="toggleTheme()">
+      <span>🌓</span><span id="themeMenuLabel">Switch to Light Theme</span>
     </button>
 
-    <div class="section-label">Chats</div>
+    <div class="section-label">Account Chats</div>
     <div id="drawerChats" class="chats-scroll"></div>
 
     <div class="drawer-footer">
@@ -397,18 +438,18 @@
         <div id="drawerAvatar" class="avatar-circle">G</div>
         <div>
           <div id="drawerName" style="font-size:13px;font-weight:700;">Connect Google Account</div>
-          <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Tap to choose account & age</div>
+          <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Separate chats & age sync</div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Google Account & Age Sync Modal (Never stores passwords) -->
+  <!-- Account & Age Modal -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Choose a Google Account</h3>
+      <h3 style="margin:0 0 6px;">Account & Age Sync</h3>
       <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45;">
-        Connect your Google account and sync your age. Passwords are never stored or leaked.
+        Each account keeps its own separate chat history.
       </p>
 
       <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
@@ -421,27 +462,27 @@
           </div>
           <span style="color:#60a5fa;font-weight:700;font-size:12px;">Google</span>
         </div>
-        <div class="account-chip" onclick="selectGoogleAccount('Add another Google account', '')">
+        <div class="account-chip" onclick="selectGoogleAccount('Switch / Add Account', '')">
           <div>
-            <div style="font-weight:700;">Add another Google account</div>
-            <div style="font-size:11px;color:var(--muted);">Enter name & email</div>
+            <div style="font-weight:700;">Use another account</div>
+            <div style="font-size:11px;color:var(--muted);">Custom name & email</div>
           </div>
           <span style="color:var(--muted);font-size:14px;">+</span>
         </div>
       </div>
 
       <div id="customAccountFields" class="hidden" style="margin-bottom:10px;">
-        <label class="lbl">Google Account Name</label>
-        <input type="text" id="customAccName" placeholder="e.g. Praneet Khot" />
-        <label class="lbl">Google Email</label>
-        <input type="text" id="customAccEmail" placeholder="e.g. name@gmail.com" />
+        <label class="lbl">Account Name</label>
+        <input type="text" id="customAccName" placeholder="Enter name" />
+        <label class="lbl">Account Email</label>
+        <input type="text" id="customAccEmail" placeholder="Enter email" />
       </div>
 
-      <label class="lbl">Synced Age</label>
-      <input type="number" id="modalAgeInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
+      <label class="lbl">Age</label>
+      <input type="number" id="modalAgeInput" min="8" max="100" placeholder="e.g. 17" />
 
       <div style="display:flex;gap:8px;margin-top:14px;">
-        <button class="btn-primary" style="flex:1;" onclick="confirmAccountAndAge()">Connect & Save</button>
+        <button class="btn-primary" style="flex:1;" onclick="confirmAccountAndAge()">Save Account</button>
         <button class="btn-secondary" onclick="closeAccountModal()">Close</button>
       </div>
     </div>
@@ -451,98 +492,213 @@
     const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
 
     let currentView = 'chat';
-    let sessions = JSON.parse(localStorage.getItem('maxai_sessions') || '[]');
-    let activeSessionId = localStorage.getItem('maxai_active_session') || null;
-    let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
+    let aiStyle = localStorage.getItem('maxai_style') || 'all-rounder';
+    let isLightTheme = localStorage.getItem('maxai_theme') === 'light';
     let accountData = JSON.parse(localStorage.getItem('maxai_account') || 'null');
+
+    function getAccountStorageKey() {
+      const id = (accountData?.email || accountData?.name || 'guest').toLowerCase().replace(/[^a-z0-9]/g, '_');
+      return 'maxai_sessions_' + id;
+    }
+
+    let sessions = [];
+    let activeSessionId = null;
+
+    function loadSessionsForCurrentAccount() {
+      const key = getAccountStorageKey();
+      sessions = JSON.parse(localStorage.getItem(key) || '[]');
+      activeSessionId = sessions[0]?.id || null;
+      if (!activeSessionId) {
+        const s = { id: 's_' + Date.now(), title: 'New Chat', messages: [] };
+        sessions = [s];
+        activeSessionId = s.id;
+        saveSessions();
+      }
+    }
+
+    let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
     let stepTrackerState = JSON.parse(localStorage.getItem('maxai_real_steps') || '{"count":0}');
-    let pendingImg = null;
-    let pendingFitImg = null;
+    let liveLocation = null;
+    let watchId = null;
+    let pendingChatAttachments = [];
+    let pendingFitAttachments = [];
     let selectedTempAccount = null;
 
-    // Real accelerometer step counter state
-    let sensorActive = false;
-    let lastStepTime = 0;
-    let prevMag = null;
+    // Theme
+    function applyTheme() {
+      document.body.classList.toggle('light-theme', isLightTheme);
+      document.getElementById('themeMenuLabel').innerText = isLightTheme ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+      localStorage.setItem('maxai_theme', isLightTheme ? 'light' : 'dark');
+    }
+    function toggleTheme() {
+      isLightTheme = !isLightTheme;
+      applyTheme();
+    }
 
-    function handleMotionEvent(event) {
-      if (!sensorActive) return;
-      const acc = event.accelerationIncludingGravity || event.acceleration;
-      if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+    // AI Style (All-Rounder / Thinking / Rapid)
+    function setAiStyle(style) {
+      aiStyle = style;
+      localStorage.setItem('maxai_style', style);
+      document.getElementById('styleAllRounder').classList.toggle('active', style === 'all-rounder');
+      document.getElementById('styleThinking').classList.toggle('active', style === 'thinking');
+      document.getElementById('styleRapid').classList.toggle('active', style === 'rapid');
+    }
 
-      const mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
-      const now = Date.now();
-
-      if (prevMag !== null) {
-        const delta = Math.abs(mag - prevMag);
-        // Require realistic walking acceleration spike & minimum 320ms between steps
-        if (delta > 3.2 && now - lastStepTime > 320) {
-          lastStepTime = now;
-          stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
-          localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
-          const inp = document.getElementById('stepsLogged');
-          if (inp) inp.value = stepTrackerState.count;
-          renderStepStatus();
-          checkTargetAchievements();
-        }
+    // Live Geolocation
+    function fetchLiveLocation(showInChat = false) {
+      if (!navigator.geolocation) {
+        document.getElementById('liveLocText').innerText = 'Location not supported on this browser.';
+        return;
       }
-      prevMag = mag;
+      document.getElementById('liveLocText').innerText = 'Getting live location...';
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+
+      watchId = navigator.geolocation.watchPosition(
+        pos => {
+          liveLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            acc: Math.round(pos.coords.accuracy || 0)
+          };
+          const mapUrl = `https://www.google.com/maps?q=${liveLocation.lat},${liveLocation.lng}`;
+          document.getElementById('liveLocText').innerHTML =
+            `Live GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} (±${liveLocation.acc}m) · <a href="${mapUrl}" target="_blank" style="color:var(--accent);">Open Map</a>`;
+          if (showInChat && currentView === 'chat') {
+            const inp = document.getElementById('chatInput');
+            if (!inp.value.trim()) {
+              inp.value = `Meri live location (${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)}) hai, yahin se aage jaane ke liye best route aur links batao.`;
+            }
+          }
+        },
+        err => {
+          document.getElementById('liveLocText').innerText = 'Location permission off or unavailable.';
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    }
+
+    // Hand-held walking accelerometer step counter (no manual step typing)
+    let sensorActive = false;
+    let lastPeakTime = 0;
+    let prevLinMag = null;
+
+    function onDeviceMotion(event) {
+      if (!sensorActive) return;
+      const now = Date.now();
+      let linMag = 0;
+
+      if (event.acceleration && event.acceleration.x !== null && event.acceleration.y !== null && event.acceleration.z !== null) {
+        const { x, y, z } = event.acceleration;
+        linMag = Math.sqrt(x * x + y * y + z * z);
+      } else if (event.accelerationIncludingGravity && event.accelerationIncludingGravity.x !== null) {
+        const { x, y, z } = event.accelerationIncludingGravity;
+        const gMag = Math.sqrt(x * x + y * y + z * z);
+        linMag = prevLinMag !== null ? Math.abs(gMag - prevLinMag) * 2.2 : 0;
+        prevLinMag = gMag;
+      }
+
+      // Calibrated threshold so normal hand-held walking steps register while phone sits still
+      if (linMag > 1.35 && now - lastPeakTime > 340) {
+        lastPeakTime = now;
+        stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
+        localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
+        updateStepDisplays();
+        checkTargetAchievements();
+      }
     }
 
     async function toggleSensorStepCounter() {
       const btn = document.getElementById('stepSensorBtn');
       if (sensorActive) {
         sensorActive = false;
-        window.removeEventListener('devicemotion', handleMotionEvent);
+        window.removeEventListener('devicemotion', onDeviceMotion);
         btn.innerText = 'Start Step Sensor';
-        renderStepStatus();
+        updateStepDisplays();
         return;
       }
-
       if (!window.DeviceMotionEvent) {
-        alert('Motion sensor is not available on this device/browser. You can type your real step count manually below.');
+        alert('Motion sensor not available on this device.');
         return;
       }
-
       if (typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
           const perm = await DeviceMotionEvent.requestPermission();
-          if (perm !== 'granted') {
-            alert('Motion permission was not granted. You can enter your real steps manually.');
-            return;
-          }
+          if (perm !== 'granted') return;
         } catch (e) {
-          alert('Could not request motion permission.');
           return;
         }
       }
-
       sensorActive = true;
-      prevMag = null;
-      window.addEventListener('devicemotion', handleMotionEvent);
+      prevLinMag = null;
+      window.addEventListener('devicemotion', onDeviceMotion);
       btn.innerText = 'Stop Sensor (Live)';
-      renderStepStatus();
+      updateStepDisplays();
     }
 
-    function onManualStepsChange() {
-      const val = Math.max(0, Number(document.getElementById('stepsLogged').value || 0));
-      stepTrackerState.count = val;
+    function resetSensorSteps() {
+      stepTrackerState.count = 0;
       localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
-      renderStepStatus();
+      updateStepDisplays();
       checkTargetAchievements();
     }
 
-    function renderStepStatus() {
-      const statusEl = document.getElementById('fitSyncStatus');
-      const count = Number(stepTrackerState.count) || 0;
-      const acc = accountData?.connected ? accountData.name : 'Local Profile';
-      if (sensorActive) {
-        statusEl.innerText = `${acc} · Sensor counting live (${count.toLocaleString()} steps)`;
-      } else {
-        statusEl.innerText = `${acc} · Real steps: ${count.toLocaleString()} (Sensor off / manual)`;
-      }
+    function updateStepDisplays() {
+      const c = Number(stepTrackerState.count) || 0;
+      const disp = document.getElementById('sensorStepsDisplay');
+      if (disp) disp.innerText = `${c.toLocaleString()} steps`;
+      const st = document.getElementById('fitSyncStatus');
+      if (st) st.innerText = sensorActive ? `Live hand-held sensor ON · ${c.toLocaleString()} steps` : `Sensor ready · ${c.toLocaleString()} steps counted`;
     }
 
+    // Fast Voice Mic (SpeechRecognition)
+    let recognition = null;
+    let micListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Voice mic is not supported in this browser.');
+        return;
+      }
+      const btn = document.getElementById('micBtn');
+      if (micListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.lang = navigator.language || 'en-IN';
+
+      const inp = document.getElementById('chatInput');
+      const baseText = inp.value ? inp.value.trim() + ' ' : '';
+
+      recognition.onstart = () => {
+        micListening = true;
+        btn.classList.add('listening');
+      };
+      recognition.onresult = event => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        inp.value = (baseText + transcript).trim();
+      };
+      recognition.onerror = () => {
+        micListening = false;
+        btn.classList.remove('listening');
+      };
+      recognition.onend = () => {
+        micListening = false;
+        btn.classList.remove('listening');
+        if (inp.value.trim()) {
+          sendChatPrompt();
+        }
+      };
+      recognition.start();
+    }
+
+    // Account & Per-Account Chat Storage
     function decodeJwtPayload(token) {
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       return JSON.parse(atob(base64));
@@ -550,16 +706,17 @@
 
     function onGoogleLogin(response) {
       const payload = decodeJwtPayload(response.credential);
-      selectedTempAccount = { name: payload.name || 'Google User', email: payload.email || '', connected: true };
-      accountData = { ...(accountData || {}), ...selectedTempAccount };
+      accountData = { ...(accountData || {}), name: payload.name || 'Google User', email: payload.email || '', connected: true };
       localStorage.setItem('maxai_account', JSON.stringify(accountData));
+      loadSessionsForCurrentAccount();
       renderAccountUI();
-      renderStepStatus();
+      renderSessionList();
+      renderMessages();
       closeAccountModal();
     }
 
     function selectGoogleAccount(name, email) {
-      if (name === 'Add another Google account') {
+      if (name === 'Switch / Add Account') {
         selectedTempAccount = null;
         document.getElementById('customAccountFields').classList.remove('hidden');
         return;
@@ -579,8 +736,6 @@
         google.accounts.id.renderButton(document.getElementById('gsiButtonDiv'), {
           theme: 'filled_blue', size: 'medium', text: 'signin_with'
         });
-      } else {
-        document.getElementById('gsiButtonDiv').innerHTML = '';
       }
     }
 
@@ -594,12 +749,8 @@
       const ageVal = document.getElementById('modalAgeInput').value.trim();
 
       let chosen = selectedTempAccount;
-      if (!chosen && customName) {
-        chosen = { name: customName, email: customEmail, connected: true };
-      }
-      if (!chosen) {
-        chosen = { name: 'Praneet Khot', email: 'praneet213khot@gmail.com', connected: true };
-      }
+      if (!chosen && customName) chosen = { name: customName, email: customEmail, connected: true };
+      if (!chosen) chosen = { name: 'Praneet Khot', email: 'praneet213khot@gmail.com', connected: true };
 
       accountData = {
         ...(accountData || {}),
@@ -607,46 +758,25 @@
         age: ageVal ? Number(ageVal) : (accountData?.age || '')
       };
       localStorage.setItem('maxai_account', JSON.stringify(accountData));
-
       if (accountData.age) {
-        syncAgeToFitSettings(accountData.age);
+        fitSettings = { ...(fitSettings || { useSteps: true, useWorkout: true, useWater: true, useMeals: true, stepTarget: 8000, goal: 'Build Muscle & Strength', workoutPlace: 'Gym', budget: 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)', diet: 'Vegetarian' }), age: accountData.age };
+        localStorage.setItem('maxai_fit_settings', JSON.stringify(fitSettings));
       }
+      loadSessionsForCurrentAccount();
       renderAccountUI();
-      renderStepStatus();
+      renderSessionList();
+      renderMessages();
       closeAccountModal();
-    }
-
-    function syncAgeToFitSettings(age) {
-      if (!age) return;
-      if (!fitSettings) {
-        fitSettings = {
-          useSteps: true, useWorkout: true, useWater: true, useMeals: true,
-          age, stepTarget: 8000, goal: 'Build Muscle & Strength',
-          workoutPlace: 'Gym', budget: 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)',
-          diet: 'Vegetarian'
-        };
-      } else {
-        fitSettings.age = age;
-      }
-      localStorage.setItem('maxai_fit_settings', JSON.stringify(fitSettings));
-      const ageInp = document.getElementById('ageInput');
-      if (ageInp) ageInp.value = age;
     }
 
     function renderAccountUI() {
       const nameEl = document.getElementById('drawerName');
       const ageEl = document.getElementById('drawerAgeSub');
       const avEl = document.getElementById('drawerAvatar');
-
       const displayName = accountData?.name || 'Connect Google Account';
       const displayAge = accountData?.age || fitSettings?.age;
-
       nameEl.innerText = displayName;
-      if (accountData?.connected) {
-        ageEl.innerText = displayAge ? `${accountData.email || 'Google'} · Age ${displayAge}` : (accountData.email || 'Connected');
-      } else {
-        ageEl.innerText = displayAge ? `Age ${displayAge} set · Tap to connect Google` : 'Tap to choose account & age';
-      }
+      ageEl.innerText = displayAge ? `${accountData?.email || 'Account'} · Age ${displayAge}` : (accountData?.email || 'Separate chats & age sync');
       avEl.innerText = displayName.slice(0, 2).toUpperCase();
     }
 
@@ -656,24 +786,13 @@
       if (show) renderSessionList();
     }
 
-    function ensureSession() {
-      if (!activeSessionId || !sessions.find(s => s.id === activeSessionId)) {
-        const s = { id: 's_' + Date.now(), title: 'New Chat', messages: [] };
-        sessions.unshift(s);
-        activeSessionId = s.id;
-        saveSessions();
-      }
-      return sessions.find(s => s.id === activeSessionId);
-    }
-
     function saveSessions() {
-      // Store text & chat titles locally; avoid persisting large raw images in localStorage
-      const safeSessions = sessions.slice(0, 30).map(s => ({
+      const key = getAccountStorageKey();
+      const clean = sessions.slice(0, 30).map(s => ({
         ...s,
-        messages: s.messages.map(({ imgPreview, imageBase64, ...m }) => m)
+        messages: s.messages.map(({ attachments, ...m }) => m)
       }));
-      localStorage.setItem('maxai_sessions', JSON.stringify(safeSessions));
-      localStorage.setItem('maxai_active_session', activeSessionId);
+      localStorage.setItem(key, JSON.stringify(clean));
     }
 
     function newChatSession() {
@@ -688,7 +807,6 @@
 
     function selectSession(id) {
       activeSessionId = id;
-      saveSessions();
       navigateTo('chat');
       renderSessionList();
       renderMessages();
@@ -711,11 +829,10 @@
       currentView = view;
       const isChat = view === 'chat';
       document.getElementById('chatScreen').classList.toggle('hidden', !isChat);
+      document.getElementById('styleBar').classList.toggle('hidden', !isChat);
       document.getElementById('bottomDock').classList.toggle('hidden', !isChat);
       document.getElementById('fitScreen').classList.toggle('hidden', isChat);
       document.getElementById('topTitle').innerText = isChat ? 'MAX AI' : 'Fit & Budget Targets';
-      document.getElementById('navChat').classList.toggle('active', isChat);
-      document.getElementById('navFit').classList.toggle('active', !isChat);
       if (!isChat) renderFitView();
     }
 
@@ -725,12 +842,12 @@
     }
 
     function renderMessages() {
-      const session = ensureSession();
+      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const emptyEl = document.getElementById('emptyState');
       const streamEl = document.getElementById('chatStream');
       const quickEl = document.getElementById('quickSuggestions');
 
-      if (session.messages.length === 0) {
+      if (!session || session.messages.length === 0) {
         emptyEl.classList.remove('hidden');
         streamEl.classList.add('hidden');
         quickEl.classList.remove('hidden');
@@ -746,10 +863,25 @@
         const div = document.createElement('div');
         div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
         if (m.role === 'user') {
-          if (m.imgPreview) {
-            const img = document.createElement('img');
-            img.src = m.imgPreview;
-            div.appendChild(img);
+          if (m.attachments) {
+            m.attachments.forEach(att => {
+              if (att.mimeType?.startsWith('image/') && att.dataUrl) {
+                const img = document.createElement('img');
+                img.src = att.dataUrl;
+                div.appendChild(img);
+              } else if (att.mimeType?.startsWith('video/') && att.dataUrl) {
+                const vid = document.createElement('video');
+                vid.src = att.dataUrl;
+                vid.controls = true;
+                div.appendChild(vid);
+              } else if (att.name) {
+                const f = document.createElement('div');
+                f.style.fontSize = '12px';
+                f.style.opacity = '0.85';
+                f.innerText = `📄 ${att.name}`;
+                div.appendChild(f);
+              }
+            });
           }
           const t = document.createElement('div');
           t.innerText = m.text;
@@ -760,6 +892,12 @@
         streamEl.appendChild(div);
       });
 
+      // Ensure links open cleanly in a new tab
+      streamEl.querySelectorAll('a').forEach(a => {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      });
+
       if (window.MathJax?.typesetPromise) {
         MathJax.typesetPromise([streamEl]).catch(() => {});
       }
@@ -767,86 +905,122 @@
       area.scrollTop = area.scrollHeight;
     }
 
-    function useQuickPrompt(prefix) {
+    function useQuickPrompt(text) {
       const inp = document.getElementById('chatInput');
-      inp.value = prefix;
+      inp.value = text;
       inp.focus();
     }
 
-    function onImageSelected(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const url = ev.target.result;
-        pendingImg = { base64: url.split(',')[1], mimeType: file.type || 'image/jpeg', preview: url };
-        document.getElementById('imgThumb').src = url;
-        document.getElementById('imgPreviewBox').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+    function readFilesIntoList(fileList, targetArray, renderChipsFn) {
+      Array.from(fileList || []).forEach(file => {
+        if (file.size > 15 * 1024 * 1024) {
+          alert(`${file.name} is large; try files under 15MB.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target.result;
+          targetArray.push({
+            name: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64: dataUrl.split(',')[1],
+            dataUrl
+          });
+          renderChipsFn();
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function clearImg() {
-      pendingImg = null;
-      document.getElementById('cameraFile').value = '';
-      document.getElementById('imgPreviewBox').classList.add('hidden');
+    function renderChatChips() {
+      const box = document.getElementById('chatAttachChips');
+      box.innerHTML = '';
+      pendingChatAttachments.forEach((a, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'attach-chip';
+        chip.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removeChatChip(${idx})">✕</button>`;
+        box.appendChild(chip);
+      });
     }
 
-    function onFitImageSelected(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const url = ev.target.result;
-        pendingFitImg = { base64: url.split(',')[1], mimeType: file.type || 'image/jpeg', preview: url };
-        document.getElementById('fitImgThumb').src = url;
-        document.getElementById('fitImgPreview').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+    function removeChatChip(idx) {
+      pendingChatAttachments.splice(idx, 1);
+      renderChatChips();
     }
 
-    function clearFitImg() {
-      pendingFitImg = null;
-      document.getElementById('fitImgFile').value = '';
-      document.getElementById('fitImgPreview').classList.add('hidden');
+    function onChatFilesSelected(e) {
+      readFilesIntoList(e.target.files, pendingChatAttachments, renderChatChips);
+      e.target.value = '';
+    }
+
+    function renderFitChips() {
+      const box = document.getElementById('fitAttachChips');
+      box.innerHTML = '';
+      pendingFitAttachments.forEach((a, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'attach-chip';
+        chip.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removeFitChip(${idx})">✕</button>`;
+        box.appendChild(chip);
+      });
+    }
+
+    function removeFitChip(idx) {
+      pendingFitAttachments.splice(idx, 1);
+      renderFitChips();
+    }
+
+    function onFitFilesSelected(e) {
+      readFilesIntoList(e.target.files, pendingFitAttachments, renderFitChips);
+      e.target.value = '';
     }
 
     async function sendChatPrompt() {
       const inp = document.getElementById('chatInput');
       const btn = document.getElementById('sendBtn');
       const text = inp.value.trim();
-      if (!text && !pendingImg) return;
+      if (!text && pendingChatAttachments.length === 0) return;
 
-      const session = ensureSession();
-      const imgSnap = pendingImg;
-      const displayText = text || 'Solve this scanned question step-by-step.';
+      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
+      const attsSnap = [...pendingChatAttachments];
+      const displayText = text || 'Attached files ke hisaab se madad karo.';
 
       if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
 
       session.messages.push({
         role: 'user',
         text: displayText,
-        ...(imgSnap ? { imageBase64: imgSnap.base64, mimeType: imgSnap.mimeType, imgPreview: imgSnap.preview } : {})
+        attachments: attsSnap
       });
       renderSessionList();
       renderMessages();
 
       inp.value = '';
-      clearImg();
+      pendingChatAttachments = [];
+      renderChatChips();
       btn.disabled = true;
 
-      const payloadMsgs = session.messages.map(({ imgPreview, ...rest }) => rest);
+      const payloadMsgs = session.messages.map(m => ({
+        role: m.role,
+        text: m.text,
+        attachments: (m.attachments || []).map(({ base64, mimeType }) => ({ base64, mimeType }))
+      }));
 
       try {
         const res = await fetch('/api/plan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: 'general', messages: payloadMsgs })
+          body: JSON.stringify({
+            mode: 'general',
+            aiStyle,
+            profile: accountData || {},
+            liveLocation,
+            messages: payloadMsgs
+          })
         });
         const data = await res.json();
         session.messages.push({ role: 'model', text: data.reply || ('Error: ' + (data.error || 'Could not answer')) });
       } catch (e) {
-        session.messages.push({ role: 'model', text: 'Network error—check your connection or Vercel GEMINI_API_KEY.' });
+        session.messages.push({ role: 'model', text: 'Network error—please check connection or GEMINI_API_KEY.' });
       } finally {
         saveSessions();
         renderMessages();
@@ -856,8 +1030,7 @@
 
     function renderFitView() {
       renderAccountUI();
-      document.getElementById('stepsLogged').value = Number(stepTrackerState.count) || 0;
-      renderStepStatus();
+      updateStepDisplays();
       if (fitSettings?.age) document.getElementById('ageInput').value = fitSettings.age;
       if (fitSettings?.stepTarget) document.getElementById('stepTargetInput').value = fitSettings.stepTarget;
 
@@ -907,11 +1080,11 @@
 
     function getAchievedList() {
       const achieved = [];
-      const steps = Number(document.getElementById('stepsLogged').value || 0);
+      const steps = Number(stepTrackerState.count) || 0;
       const target = Number(fitSettings?.stepTarget || 8000);
       const workoutText = (document.getElementById('workoutLogged').value || '').toLowerCase();
 
-      if (fitSettings?.useSteps && steps >= target && steps > 0) {
+      if (fitSettings?.useSteps && steps >= target && target > 0) {
         achieved.push(`Daily Step Target (${steps.toLocaleString()} / ${target.toLocaleString()} steps)`);
       }
       if (fitSettings?.useWorkout && (workoutText.includes('done') || workoutText.includes('completed') || workoutText.includes('finished'))) {
@@ -925,7 +1098,7 @@
       const banner = document.getElementById('congratsBox');
       if (achieved.length > 0) {
         banner.classList.remove('hidden');
-        banner.innerHTML = `<strong>🎉 Congratulations!</strong> You achieved: <strong>${achieved.join(' & ')}</strong>. Keep that momentum going!`;
+        banner.innerHTML = `<strong>Congratulations!</strong> You achieved: <strong>${achieved.join(' & ')}</strong>.`;
       } else {
         banner.classList.add('hidden');
       }
@@ -938,21 +1111,19 @@
       btn.disabled = true;
       btn.innerText = 'Calculating...';
       out.classList.remove('hidden');
-      out.innerHTML = '<em>Building your personalized targets...</em>';
+      out.innerHTML = '<em>Preparing your personalized targets...</em>';
 
       const logs = {
-        steps: document.getElementById('stepsLogged').value,
+        steps: Number(stepTrackerState.count) || 0,
         stepTarget: fitSettings?.stepTarget || 8000,
         water: document.getElementById('waterLogged').value,
         workout: document.getElementById('workoutLogged').value
       };
 
-      const userMsg = {
+      const msg = {
         role: 'user',
-        text: pendingFitImg
-          ? "Check my fitness/meal photo and give today's recommended targets for ONLY my active modules."
-          : "Give today's recommended targets and affordable meal/action ideas for ONLY my active modules.",
-        ...(pendingFitImg ? { imageBase64: pendingFitImg.base64, mimeType: pendingFitImg.mimeType } : {})
+        text: "Give today's recommended targets and budget-friendly ideas for active modules.",
+        attachments: pendingFitAttachments.map(({ base64, mimeType }) => ({ base64, mimeType }))
       };
 
       try {
@@ -961,15 +1132,19 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             mode: 'fitness',
-            profile: { ...fitSettings, name: accountData?.name || 'User' },
+            aiStyle,
+            profile: { ...fitSettings, name: accountData?.name || 'Friend' },
             logs,
+            liveLocation,
             achievements: getAchievedList(),
-            messages: [userMsg]
+            messages: [msg]
           })
         });
         const data = await res.json();
         out.innerHTML = renderMarkdown(data.reply || data.error || 'No response');
-        clearFitImg();
+        out.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+        pendingFitAttachments = [];
+        renderFitChips();
         if (window.MathJax?.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
       } catch (e) {
         out.innerText = 'Network error connecting to server.';
@@ -979,9 +1154,13 @@
       }
     }
 
+    applyTheme();
+    setAiStyle(aiStyle);
+    loadSessionsForCurrentAccount();
     renderAccountUI();
     renderSessionList();
     renderMessages();
+    updateStepDisplays();
   </script>
 </body>
 </html>
