@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#050811" />
   <title>MAX AI</title>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -18,22 +18,24 @@
 
   <style>
     :root {
-      --bg: #000000;
-      --drawer: #111114;
-      --surface: #17171b;
-      --elevated: #232329;
+      --bg: #050811;
+      --drawer: #0c1220;
+      --surface: #111827;
+      --elevated: #1e293b;
       --accent: #3b82f6;
+      --cyan: #06b6d4;
       --emerald: #10b981;
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.14);
     }
     body.light-theme {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --drawer: #ffffff;
       --surface: #ffffff;
       --elevated: #e2e8f0;
       --accent: #2563eb;
+      --cyan: #0891b2;
       --emerald: #059669;
       --text: #0f172a;
       --muted: #475569;
@@ -49,58 +51,101 @@
 
     .app {
       display: flex; flex-direction: column; height: 100dvh; width: 100%;
-      max-width: 760px; margin: 0 auto; background: var(--bg); position: relative;
+      max-width: 780px; margin: 0 auto; background: var(--bg); position: relative;
     }
 
+    /* Top Bar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; flex-shrink: 0; background: var(--bg);
+      padding: 11px 16px; flex-shrink: 0;
+      background: var(--drawer); border-bottom: 1px solid var(--border);
     }
     .top-left { display: flex; align-items: center; gap: 10px; }
     .circle-btn {
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 50%;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); display: flex; align-items: center; justify-content: center;
-      font-size: 18px; cursor: pointer;
+      font-size: 17px; cursor: pointer;
     }
-    .brand-row { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; }
-    .logo-mark { width: 30px; height: 30px; flex-shrink: 0; }
+    .brand-row { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: 0.2px; }
+    .logo-mark { width: 32px; height: 32px; flex-shrink: 0; }
 
+    /* Mode Selector Bar */
     .style-pills {
-      display: flex; gap: 6px; padding: 0 16px 8px; flex-shrink: 0;
+      display: flex; gap: 8px; padding: 8px 16px; flex-shrink: 0;
+      background: var(--bg); border-bottom: 1px solid var(--border);
     }
     .style-pill {
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .style-pill.active {
-      background: var(--accent); color: #fff; border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      color: #fff; border: none;
     }
 
+    /* Scroll Area */
     .scroll-area {
-      flex: 1; overflow-y: auto; padding: 8px 16px 12px;
+      flex: 1; overflow-y: auto; padding: 14px 16px;
       display: flex; flex-direction: column;
     }
     .empty-center {
       flex: 1; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; text-align: center; padding: 20px 12px; gap: 8px;
+      align-items: center; text-align: center; padding: 24px 12px; gap: 8px;
     }
-    .empty-title { font-size: 21px; font-weight: 700; margin: 0; }
-    .empty-sub { font-size: 13px; color: var(--muted); max-width: 350px; margin: 0; line-height: 1.5; }
+    .empty-title {
+      font-size: 24px; font-weight: 800; margin: 0;
+      background: linear-gradient(90deg, var(--text), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .empty-sub { font-size: 13px; color: var(--muted); max-width: 360px; margin: 0; line-height: 1.5; }
 
-    .chat-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
-    .msg { padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
-    .msg.user { background: var(--elevated); align-self: flex-end; max-width: 86%; white-space: pre-wrap; }
+    .chat-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
+    .msg { padding: 13px 15px; border-radius: 16px; font-size: 14px; line-height: 1.65; }
+    .msg.user {
+      background: var(--elevated); align-self: flex-end; max-width: 86%;
+      border-bottom-right-radius: 4px; white-space: pre-wrap;
+    }
     .msg.user img, .msg.user video { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
-    .msg.ai { background: var(--surface); border: 1px solid var(--border); width: 100%; }
-    .msg.ai a { color: #60a5fa; font-weight: 600; text-decoration: underline; }
+    .msg.ai {
+      background: var(--surface); border: 1px solid var(--border); width: 100%;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    }
+    .msg.ai a { color: #38bdf8; font-weight: 600; text-decoration: underline; }
     body.light-theme .msg.ai a { color: #1d4ed8; }
-    .msg.ai h1, .msg.ai h2, .msg.ai h3 { margin: 10px 0 6px; font-size: 15px; color: var(--accent); }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 {
+      margin: 12px 0 6px; font-size: 15px; color: var(--cyan); font-weight: 800;
+    }
     .msg.ai h1:first-child, .msg.ai h2:first-child, .msg.ai h3:first-child { margin-top: 0; }
     .msg.ai p { margin: 0 0 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
-    .msg.ai ul, .msg.ai ol { margin: 4px 0 8px; padding-left: 20px; }
-    .msg.ai li { margin-bottom: 4px; }
+    .msg.ai ul, .msg.ai ol { margin: 4px 0 10px; padding-left: 20px; }
+    .msg.ai li { margin-bottom: 5px; }
+    .msg.ai table {
+      width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px;
+    }
+    .msg.ai th, .msg.ai td {
+      border: 1px solid var(--border); padding: 7px 9px; text-align: left;
+    }
+    .msg.ai th { background: var(--elevated); font-weight: 700; }
+
+    /* Live Thinking Card (prevents perceived freeze) */
+    .thinking-card {
+      background: var(--surface); border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 16px; padding: 12px 14px; font-size: 13px;
+    }
+    .thinking-header {
+      display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;
+    }
+    .dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);
+      animation: pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+    .thinking-step { color: var(--muted); font-size: 12px; margin: 3px 0; }
 
     .congrats-banner {
       background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(59,130,246,0.2));
@@ -126,7 +171,8 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
     }
     .btn-primary {
-      background: var(--accent); color: #fff; font-weight: 700; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      color: #fff; font-weight: 700; border: none;
       border-radius: 12px; padding: 11px 15px; font-size: 14px; cursor: pointer;
     }
     .btn-secondary {
@@ -139,23 +185,23 @@
       border-radius: 12px; padding: 9px 13px; font-size: 12px; cursor: pointer;
     }
 
-    .bottom-dock { padding: 8px 16px 14px; background: var(--bg); flex-shrink: 0; }
+    /* Bottom Dock */
+    .bottom-dock {
+      padding: 8px 16px 14px; background: var(--drawer);
+      border-top: 1px solid var(--border); flex-shrink: 0;
+    }
     .quick-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
     .quick-item {
-      display: flex; align-items: center; gap: 10px; padding: 5px 4px;
+      display: flex; align-items: center; gap: 10px; padding: 6px 8px;
       font-size: 13px; color: var(--text); cursor: pointer; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
     }
-    .quick-item:active { background: var(--surface); }
-
-    .attach-chips {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
-    }
+    .attach-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .attach-chip {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 10px; padding: 5px 9px; font-size: 12px;
     }
-
     .composer-pill {
       display: flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
@@ -170,15 +216,14 @@
       background: var(--elevated); color: var(--text); font-size: 15px;
       cursor: pointer; flex-shrink: 0;
     }
-    .mic-btn.listening {
-      background: #ef4444; color: #fff; border-color: #ef4444;
-    }
+    .mic-btn.listening { background: #ef4444; color: #fff; border-color: #ef4444; }
     .send-circle {
       width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
-      cursor: pointer; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
 
+    /* Drawer & Modals */
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
     .drawer {
       position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 85vw;
@@ -211,7 +256,6 @@
       border: 1px solid var(--border); display: flex; align-items: center;
       justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-
     .modal-wrap {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -254,7 +298,6 @@
       </div>
     </div>
 
-    <!-- Thinking / Rapid / All-Rounder Mode Bar -->
     <div id="styleBar" class="style-pills">
       <button id="styleAllRounder" class="style-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
       <button id="styleThinking" class="style-pill" onclick="setAiStyle('thinking')">Thinking</button>
@@ -264,8 +307,8 @@
     <div id="scrollArea" class="scroll-area">
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
-          <p class="empty-title">What can I help with?</p>
-          <p class="empty-sub">Ask anything, get live location & links, attach photos/PDFs/videos, or use mic.</p>
+          <p class="empty-title">MAX AI</p>
+          <p class="empty-sub">Fast answers, live thinking steps, camera/file/video scan, and zero-guilt fitness.</p>
         </div>
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
@@ -281,7 +324,7 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="stepSensorBtn" class="btn-fit" onclick="toggleSensorStepCounter()">Start Step Sensor</button>
-              <button class="btn-secondary" onclick="fetchLiveLocation(true)">📍 Live Location</button>
+              <button class="btn-secondary" onclick="requestLocationForTravel()">📍 Where to Go</button>
               <button class="btn-secondary" onclick="document.getElementById('fitMediaFile').click()">📎 File</button>
             </div>
           </div>
@@ -299,7 +342,7 @@
           <div class="row"><span>💧 Water & Hydration</span><input type="checkbox" id="useWater" checked /></div>
           <div class="row"><span>🥗 Budget Meal Targets</span><input type="checkbox" id="useMeals" checked /></div>
 
-          <label class="lbl">Age (Synced with Google Account)</label>
+          <label class="lbl">Age</label>
           <input type="number" id="ageInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
 
           <label class="lbl">Daily Step Target (for Congratulations)</label>
@@ -343,7 +386,7 @@
           </div>
 
           <div id="stepInputWrap" style="margin-top:10px;">
-            <label class="lbl">Live Sensor Steps (Auto-counted, no manual typing)</label>
+            <label class="lbl">Live Sensor Steps</label>
             <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 12px;">
               <strong id="sensorStepsDisplay" style="font-size:16px;">0 steps</strong>
               <button class="btn-secondary" style="padding:5px 10px;" onclick="resetSensorSteps()">Reset</button>
@@ -369,23 +412,20 @@
       </div>
     </div>
 
-    <!-- Bottom Dock: Quick Actions + Gallery/PDF/Video/Image Attachment + Fast Mic + Input -->
     <div id="bottomDock" class="bottom-dock">
       <div id="quickSuggestions" class="quick-rows">
-        <div class="quick-item" onclick="useQuickPrompt('Mujhe abhi yahan jaana hai, live location aur best route/links batao: ')">
-          <span>📍</span><span>Live location & where to go</span>
+        <div class="quick-item" onclick="requestLocationForTravel('Mujhe abhi yahan jaana hai, live location aur best route/links batao: ')">
+          <span>📍</span><span>Where to go & live location</span>
         </div>
         <div class="quick-item" onclick="useQuickPrompt('Aaj ke daily events aur updates ke baare mein batao')">
           <span>📅</span><span>Daily events & updates</span>
         </div>
-        <div class="quick-item" onclick="useQuickPrompt('Is topic ko aasan aur meethi bhasha mein samjhao: ')">
+        <div class="quick-item" onclick="useQuickPrompt('Is topic ko aasan aur pyaar se samjhao: ')">
           <span>🎓</span><span>Learn something</span>
         </div>
       </div>
 
       <div id="chatAttachChips" class="attach-chips"></div>
-
-      <!-- Gallery, Drive, PDF, Video, Image picker (no forced camera-only attribute) -->
       <input type="file" id="galleryMediaFile" accept="image/*,video/*,application/pdf" multiple class="hidden" onchange="onChatFilesSelected(event)" />
 
       <div class="composer-pill">
@@ -417,8 +457,8 @@
       <button class="circle-btn" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
     </div>
 
-    <button class="menu-row" onclick="navigateTo('chat'); fetchLiveLocation(true); openDrawer(false);">
-      <span>📍</span><span>Live Location & Map Links</span>
+    <button class="menu-row" onclick="navigateTo('chat'); requestLocationForTravel('Mujhe abhi yahan jaana hai, live location aur route/links batao: '); openDrawer(false);">
+      <span>📍</span><span>Live Location & Route Links</span>
     </button>
     <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('galleryMediaFile').click(), 120);">
       <span>📁</span><span>Add Photo, PDF or Video</span>
@@ -435,7 +475,7 @@
 
     <div class="drawer-footer">
       <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openDrawer(false); openAccountModal();">
-        <div id="drawerAvatar" class="avatar-circle">G</div>
+        <div id="drawerAvatar" class="avatar-circle">P</div>
         <div>
           <div id="drawerName" style="font-size:13px;font-weight:700;">Connect Google Account</div>
           <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Separate chats & age sync</div>
@@ -455,12 +495,12 @@
       <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
 
       <div id="googleAccountChoices">
-        <div class="account-chip" onclick="selectGoogleAccount('Praneet Khot', 'praneet213khot@gmail.com')">
+        <div class="account-chip" onclick="selectGoogleAccount('Pranit', 'pranit@gmail.com')">
           <div>
-            <div style="font-weight:700;">Praneet Khot</div>
-            <div style="font-size:11px;color:var(--muted);">praneet213khot@gmail.com</div>
+            <div style="font-weight:700;">Pranit</div>
+            <div style="font-size:11px;color:var(--muted);">pranit@gmail.com</div>
           </div>
-          <span style="color:#60a5fa;font-weight:700;font-size:12px;">Google</span>
+          <span style="color:#38bdf8;font-weight:700;font-size:12px;">Google</span>
         </div>
         <div class="account-chip" onclick="selectGoogleAccount('Switch / Add Account', '')">
           <div>
@@ -519,12 +559,10 @@
     let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
     let stepTrackerState = JSON.parse(localStorage.getItem('maxai_real_steps') || '{"count":0}');
     let liveLocation = null;
-    let watchId = null;
     let pendingChatAttachments = [];
     let pendingFitAttachments = [];
     let selectedTempAccount = null;
 
-    // Theme
     function applyTheme() {
       document.body.classList.toggle('light-theme', isLightTheme);
       document.getElementById('themeMenuLabel').innerText = isLightTheme ? 'Switch to Dark Theme' : 'Switch to Light Theme';
@@ -535,7 +573,6 @@
       applyTheme();
     }
 
-    // AI Style (All-Rounder / Thinking / Rapid)
     function setAiStyle(style) {
       aiStyle = style;
       localStorage.setItem('maxai_style', style);
@@ -544,61 +581,60 @@
       document.getElementById('styleRapid').classList.toggle('active', style === 'rapid');
     }
 
-    // Live Geolocation
-    function fetchLiveLocation(showInChat = false) {
-      if (!navigator.geolocation) {
-        document.getElementById('liveLocText').innerText = 'Location not supported on this browser.';
-        return;
+    // Location is ONLY requested when user taps a travel/location button or asks about going somewhere
+    function requestLocationForTravel(prefillText = '') {
+      if (prefillText && currentView === 'chat') {
+        const inp = document.getElementById('chatInput');
+        if (!inp.value.trim()) {
+          inp.value = prefillText;
+          inp.focus();
+        }
       }
-      document.getElementById('liveLocText').innerText = 'Getting live location...';
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      if (!navigator.geolocation) return;
+      const locEl = document.getElementById('liveLocText');
+      if (locEl) locEl.innerText = 'Fetching live GPS...';
 
-      watchId = navigator.geolocation.watchPosition(
+      navigator.geolocation.getCurrentPosition(
         pos => {
-          liveLocation = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            acc: Math.round(pos.coords.accuracy || 0)
-          };
-          const mapUrl = `https://www.google.com/maps?q=${liveLocation.lat},${liveLocation.lng}`;
-          document.getElementById('liveLocText').innerHTML =
-            `Live GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} (±${liveLocation.acc}m) · <a href="${mapUrl}" target="_blank" style="color:var(--accent);">Open Map</a>`;
-          if (showInChat && currentView === 'chat') {
-            const inp = document.getElementById('chatInput');
-            if (!inp.value.trim()) {
-              inp.value = `Meri live location (${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)}) hai, yahin se aage jaane ke liye best route aur links batao.`;
-            }
+          liveLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (locEl) {
+            const url = `https://www.google.com/maps?q=${liveLocation.lat},${liveLocation.lng}`;
+            locEl.innerHTML = `Live GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)} · <a href="${url}" target="_blank" style="color:var(--accent);">Open Map</a>`;
           }
         },
-        err => {
-          document.getElementById('liveLocText').innerText = 'Location permission off or unavailable.';
+        () => {
+          if (locEl) locEl.innerText = 'Location permission declined.';
         },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+        { enableHighAccuracy: true, timeout: 7000 }
       );
     }
 
-    // Hand-held walking accelerometer step counter (no manual step typing)
+    function userAskedForLocation(text) {
+      const t = (text || '').toLowerCase();
+      return ['location', 'map', 'route', 'jana hai', 'jaana hai', 'kahan', 'where', 'direction', 'rasta', 'nearby', 'aaspas', 'travel', 'seawoods'].some(k => t.includes(k));
+    }
+
+    // Hand-held walking accelerometer step counter (no manual step input)
     let sensorActive = false;
     let lastPeakTime = 0;
-    let prevLinMag = null;
+    let prevMag = null;
 
     function onDeviceMotion(event) {
       if (!sensorActive) return;
       const now = Date.now();
-      let linMag = 0;
+      let score = 0;
 
       if (event.acceleration && event.acceleration.x !== null && event.acceleration.y !== null && event.acceleration.z !== null) {
         const { x, y, z } = event.acceleration;
-        linMag = Math.sqrt(x * x + y * y + z * z);
+        score = Math.sqrt(x * x + y * y + z * z);
       } else if (event.accelerationIncludingGravity && event.accelerationIncludingGravity.x !== null) {
         const { x, y, z } = event.accelerationIncludingGravity;
-        const gMag = Math.sqrt(x * x + y * y + z * z);
-        linMag = prevLinMag !== null ? Math.abs(gMag - prevLinMag) * 2.2 : 0;
-        prevLinMag = gMag;
+        const g = Math.sqrt(x * x + y * y + z * z);
+        score = prevMag !== null ? Math.abs(g - prevMag) * 2.1 : 0;
+        prevMag = g;
       }
 
-      // Calibrated threshold so normal hand-held walking steps register while phone sits still
-      if (linMag > 1.35 && now - lastPeakTime > 340) {
+      if (score > 1.35 && now - lastPeakTime > 340) {
         lastPeakTime = now;
         stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
         localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
@@ -617,19 +653,17 @@
         return;
       }
       if (!window.DeviceMotionEvent) {
-        alert('Motion sensor not available on this device.');
+        alert('Motion sensor not supported on this device.');
         return;
       }
       if (typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
           const perm = await DeviceMotionEvent.requestPermission();
           if (perm !== 'granted') return;
-        } catch (e) {
-          return;
-        }
+        } catch (e) { return; }
       }
       sensorActive = true;
-      prevLinMag = null;
+      prevMag = null;
       window.addEventListener('devicemotion', onDeviceMotion);
       btn.innerText = 'Stop Sensor (Live)';
       updateStepDisplays();
@@ -647,17 +681,17 @@
       const disp = document.getElementById('sensorStepsDisplay');
       if (disp) disp.innerText = `${c.toLocaleString()} steps`;
       const st = document.getElementById('fitSyncStatus');
-      if (st) st.innerText = sensorActive ? `Live hand-held sensor ON · ${c.toLocaleString()} steps` : `Sensor ready · ${c.toLocaleString()} steps counted`;
+      if (st) st.innerText = sensorActive ? `Live sensor ON · ${c.toLocaleString()} steps` : `${c.toLocaleString()} steps counted`;
     }
 
-    // Fast Voice Mic (SpeechRecognition)
+    // Smooth Mic (updates text live without auto-submitting mid-sentence)
     let recognition = null;
     let micListening = false;
 
     function toggleVoiceInput() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        alert('Voice mic is not supported in this browser.');
+        alert('Mic speech recognition is not supported in this browser.');
         return;
       }
       const btn = document.getElementById('micBtn');
@@ -668,21 +702,25 @@
       recognition = new SpeechRec();
       recognition.interimResults = true;
       recognition.continuous = false;
-      recognition.lang = navigator.language || 'en-IN';
+      recognition.lang = navigator.language || 'hi-IN';
 
       const inp = document.getElementById('chatInput');
-      const baseText = inp.value ? inp.value.trim() + ' ' : '';
+      const prefix = inp.value ? inp.value.trim() + ' ' : '';
 
       recognition.onstart = () => {
         micListening = true;
         btn.classList.add('listening');
       };
       recognition.onresult = event => {
-        let transcript = '';
+        let finalPart = '';
+        let interimPart = '';
         for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+          const r = event.results[i];
+          if (r.isFinal) finalPart += r[0].transcript;
+          else interimPart += r[0].transcript;
         }
-        inp.value = (baseText + transcript).trim();
+        inp.value = (prefix + finalPart + interimPart).trim();
+        inp.focus();
       };
       recognition.onerror = () => {
         micListening = false;
@@ -691,14 +729,11 @@
       recognition.onend = () => {
         micListening = false;
         btn.classList.remove('listening');
-        if (inp.value.trim()) {
-          sendChatPrompt();
-        }
+        inp.focus();
       };
       recognition.start();
     }
 
-    // Account & Per-Account Chat Storage
     function decodeJwtPayload(token) {
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       return JSON.parse(atob(base64));
@@ -750,7 +785,7 @@
 
       let chosen = selectedTempAccount;
       if (!chosen && customName) chosen = { name: customName, email: customEmail, connected: true };
-      if (!chosen) chosen = { name: 'Praneet Khot', email: 'praneet213khot@gmail.com', connected: true };
+      if (!chosen) chosen = { name: 'Pranit', email: 'pranit@gmail.com', connected: true };
 
       accountData = {
         ...(accountData || {}),
@@ -841,6 +876,33 @@
       return marked.parse(clean);
     }
 
+    function createThinkingElement(styleMode) {
+      const box = document.createElement('div');
+      box.className = 'thinking-card';
+      const steps = styleMode === 'thinking'
+        ? ['Step 1: Reading your question & context...', 'Step 2: Breaking down logic & details...', 'Step 3: Structuring a clean response...']
+        : ['Understanding your request...', 'Preparing a clear answer...'];
+
+      box.innerHTML = `
+        <div class="thinking-header"><span class="dot-pulse"></span><span>${styleMode === 'thinking' ? 'MAX AI Thinking...' : 'MAX AI replying...'}</span></div>
+        <div id="liveThinkLog"></div>
+      `;
+      const logEl = box.querySelector('#liveThinkLog');
+      let idx = 0;
+      const pushStep = () => {
+        if (idx < steps.length) {
+          const p = document.createElement('div');
+          p.className = 'thinking-step';
+          p.innerText = '• ' + steps[idx];
+          logEl.appendChild(p);
+          idx++;
+        }
+      };
+      pushStep();
+      const timer = setInterval(pushStep, 750);
+      return { element: box, stop: () => clearInterval(timer) };
+    }
+
     function renderMessages() {
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const emptyEl = document.getElementById('emptyState');
@@ -892,7 +954,6 @@
         streamEl.appendChild(div);
       });
 
-      // Ensure links open cleanly in a new tab
       streamEl.querySelectorAll('a').forEach(a => {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
@@ -982,7 +1043,8 @@
 
       const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
       const attsSnap = [...pendingChatAttachments];
-      const displayText = text || 'Attached files ke hisaab se madad karo.';
+      const displayText = text || 'Attached file ke hisaab se madad karo.';
+      const wantsLocation = userAskedForLocation(displayText);
 
       if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
 
@@ -999,6 +1061,12 @@
       renderChatChips();
       btn.disabled = true;
 
+      const streamEl = document.getElementById('chatStream');
+      const thinker = createThinkingElement(aiStyle);
+      streamEl.appendChild(thinker.element);
+      const area = document.getElementById('scrollArea');
+      area.scrollTop = area.scrollHeight;
+
       const payloadMsgs = session.messages.map(m => ({
         role: m.role,
         text: m.text,
@@ -1013,7 +1081,8 @@
             mode: 'general',
             aiStyle,
             profile: accountData || {},
-            liveLocation,
+            includeLocation: wantsLocation,
+            liveLocation: wantsLocation ? liveLocation : null,
             messages: payloadMsgs
           })
         });
@@ -1022,6 +1091,7 @@
       } catch (e) {
         session.messages.push({ role: 'model', text: 'Network error—please check connection or GEMINI_API_KEY.' });
       } finally {
+        thinker.stop();
         saveSessions();
         renderMessages();
         btn.disabled = false;
@@ -1133,9 +1203,9 @@
           body: JSON.stringify({
             mode: 'fitness',
             aiStyle,
-            profile: { ...fitSettings, name: accountData?.name || 'Friend' },
+            profile: { ...fitSettings, name: accountData?.name || 'Pranit' },
             logs,
-            liveLocation,
+            includeLocation: false,
             achievements: getAchievedList(),
             messages: [msg]
           })
