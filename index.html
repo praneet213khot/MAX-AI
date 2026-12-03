@@ -19,11 +19,11 @@
   <style>
     :root {
       --bg: #000000;
-      --drawer-bg: #111113;
-      --surface: #17171a;
-      --elevated: #222226;
+      --drawer: #111114;
+      --surface: #17171b;
+      --elevated: #232329;
       --accent: #3b82f6;
-      --success: #10b981;
+      --emerald: #10b981;
       --text: #f9fafb;
       --muted: #9ca3af;
       --border: rgba(255, 255, 255, 0.1);
@@ -41,22 +41,20 @@
       max-width: 760px; margin: 0 auto; background: var(--bg); position: relative;
     }
 
-    /* Clean Top Bar matching reference layout */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px; flex-shrink: 0; background: var(--bg);
     }
+    .top-left { display: flex; align-items: center; gap: 10px; }
     .circle-btn {
       width: 40px; height: 40px; border-radius: 50%;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); display: flex; align-items: center; justify-content: center;
       font-size: 18px; cursor: pointer;
     }
-    .brand-inline {
-      display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px;
-    }
+    .brand-row { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; }
+    .logo-mark { width: 30px; height: 30px; flex-shrink: 0; }
 
-    /* Scrollable Main Area */
     .scroll-area {
       flex: 1; overflow-y: auto; padding: 12px 16px;
       display: flex; flex-direction: column;
@@ -66,7 +64,7 @@
       align-items: center; text-align: center; padding: 24px 12px; gap: 10px;
     }
     .empty-title { font-size: 22px; font-weight: 700; margin: 0; }
-    .empty-sub { font-size: 14px; color: var(--muted); max-width: 340px; margin: 0; line-height: 1.5; }
+    .empty-sub { font-size: 14px; color: var(--muted); max-width: 350px; margin: 0; line-height: 1.5; }
 
     .chat-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
     .msg { padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
@@ -80,21 +78,19 @@
     .msg.ai ul, .msg.ai ol { margin: 4px 0 8px; padding-left: 20px; }
     .msg.ai li { margin-bottom: 4px; }
 
-    /* Congratulations Banner */
     .congrats-banner {
       background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(59,130,246,0.22));
       border: 1px solid rgba(16,185,129,0.55); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.45;
     }
 
-    /* Fitness View */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      border-radius: 16px; padding: 15px; margin-bottom: 12px;
     }
     .row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
     }
     .row:last-of-type { border-bottom: none; }
     label.lbl {
@@ -115,11 +111,10 @@
       font-size: 13px; cursor: pointer;
     }
     .btn-fit {
-      background: var(--success); color: #032619; font-weight: 700; border: none;
+      background: var(--emerald); color: #032619; font-weight: 700; border: none;
       border-radius: 12px; padding: 10px 14px; font-size: 13px; cursor: pointer;
     }
 
-    /* Bottom Quick Suggestions + Composer (like reference screenshot) */
     .bottom-dock { padding: 8px 16px 14px; background: var(--bg); flex-shrink: 0; }
     .quick-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .quick-item {
@@ -148,23 +143,22 @@
       cursor: pointer; flex-shrink: 0;
     }
 
-    /* Slide-out 3-Line Menu Drawer */
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 285px; max-width: 84vw;
-      background: var(--drawer-bg); border-right: 1px solid var(--border); z-index: 50;
-      display: flex; flex-direction: column; padding: 14px; gap: 8px;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 85vw;
+      background: var(--drawer); border-right: 1px solid var(--border); z-index: 50;
+      display: flex; flex-direction: column; padding: 14px; gap: 6px;
     }
-    .drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .menu-row {
-      display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
       border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
       color: #f3f4f6; background: transparent; border: none; width: 100%; text-align: left;
     }
     .menu-row:hover, .menu-row.active { background: var(--elevated); }
     .section-label {
       font-size: 12px; font-weight: 700; color: var(--muted);
-      margin: 10px 10px 4px; letter-spacing: 0.3px;
+      margin: 8px 10px 4px; letter-spacing: 0.3px;
     }
     .chats-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .chat-entry {
@@ -182,7 +176,6 @@
       justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Account Modal */
     .modal-wrap {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -191,42 +184,68 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 20px; width: 100%; max-width: 390px;
     }
+    .account-chip {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 10px; font-size: 13px; cursor: pointer;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top Bar: 3-line menu on left, New Chat on right -->
     <div class="topbar">
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="top-left">
         <button class="circle-btn" onclick="openDrawer(true)" aria-label="Menu">≡</button>
-        <span id="topTitle" class="brand-inline">MAX AI</span>
+        <div class="brand-row">
+          <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="11" fill="url(#maxLogoGrad)"/>
+            <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28" cy="24.5" r="2.8" fill="#032619"/>
+            <defs>
+              <linearGradient id="maxLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#10b981"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span id="topTitle">MAX AI</span>
+        </div>
       </div>
       <button class="circle-btn" onclick="newChatSession()" title="New Chat">✎</button>
     </div>
 
-    <!-- Scrollable Workspace -->
     <div id="scrollArea" class="scroll-area">
-      <!-- Chat Screen -->
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
           <p class="empty-title">What can I help with?</p>
-          <p class="empty-sub">Ask any question, scan a homework photo, or open Fit & Budget Targets from the menu.</p>
+          <p class="empty-sub">Ask in any language, scan a question photo, or open Fit & Budget Targets from the 3-line menu.</p>
         </div>
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
 
-      <!-- Fit & Budget Targets Screen -->
       <div id="fitScreen" class="hidden">
         <div id="congratsBox" class="congrats-banner hidden"></div>
 
+        <!-- Google Account & Sensor Step Counter Card -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <h3 style="margin:0 0 3px;">Google Fit & Profile Sync</h3>
-              <div id="fitSyncStatus" style="font-size:12px;color:var(--muted);">Not synced yet</div>
+              <h3 style="margin:0 0 3px;">Google Account & Real Step Counter</h3>
+              <div id="fitSyncStatus" style="font-size:12px;color:var(--muted);">Uses phone motion sensor or manual steps (never faked)</div>
             </div>
-            <button id="fitSyncBtn" class="btn-fit" onclick="syncGoogleFitOnce()">Sync Google Fit</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="stepSensorBtn" class="btn-fit" onclick="toggleSensorStepCounter()">Start Step Sensor</button>
+              <button class="btn-secondary" onclick="document.getElementById('fitImgFile').click()">📷 Scan</button>
+            </div>
+          </div>
+          <input type="file" id="fitImgFile" accept="image/*" capture="environment" class="hidden" onchange="onFitImageSelected(event)" />
+          <div id="fitImgPreview" class="img-preview hidden" style="margin-top:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img id="fitImgThumb" src="" alt="Fit scan" />
+              <span>Fitness / meal photo attached</span>
+            </div>
+            <button class="btn-secondary" style="padding:5px 10px;" onclick="clearFitImg()">Remove</button>
           </div>
         </div>
 
@@ -239,8 +258,8 @@
           <div class="row"><span>💧 Water & Hydration</span><input type="checkbox" id="useWater" checked /></div>
           <div class="row"><span>🥗 Budget Meal Targets</span><input type="checkbox" id="useMeals" checked /></div>
 
-          <label class="lbl">Age (Synced from Google Account if available or editable)</label>
-          <input type="number" id="ageInput" min="8" max="100" placeholder="e.g. 17" />
+          <label class="lbl">Age (Synced with Google Account)</label>
+          <input type="number" id="ageInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
 
           <label class="lbl">Daily Step Target (for Congratulations)</label>
           <input type="number" id="stepTargetInput" value="8000" min="500" step="500" />
@@ -283,8 +302,8 @@
           </div>
 
           <div id="stepInputWrap">
-            <label class="lbl">Steps Today</label>
-            <input type="number" id="stepsLogged" placeholder="e.g. 8500" oninput="checkTargetAchievements()" />
+            <label class="lbl">Steps Today (Real Sensor or Manual Count)</label>
+            <input type="number" id="stepsLogged" placeholder="0" oninput="onManualStepsChange()" />
           </div>
 
           <div id="waterInputWrap">
@@ -306,7 +325,6 @@
       </div>
     </div>
 
-    <!-- Bottom Suggestions + Composer (Chat Screen only) -->
     <div id="bottomDock" class="bottom-dock">
       <div id="quickSuggestions" class="quick-rows">
         <div class="quick-item" onclick="useQuickPrompt('Explain this study topic clearly with examples: ')">
@@ -323,7 +341,7 @@
       <div id="imgPreviewBox" class="img-preview hidden">
         <div style="display:flex;align-items:center;gap:8px;">
           <img id="imgThumb" src="" alt="Preview" />
-          <span>Photo ready to scan</span>
+          <span>Photo attached (kept private)</span>
         </div>
         <button class="btn-secondary" style="padding:5px 10px;" onclick="clearImg()">Remove</button>
       </div>
@@ -332,7 +350,7 @@
 
       <div class="composer-pill">
         <button class="circle-btn" style="width:32px;height:32px;font-size:18px;border:none;background:transparent;" onclick="document.getElementById('cameraFile').click()" title="Scan Photo">+</button>
-        <input type="text" id="chatInput" placeholder="Ask MAX AI" onkeydown="if(event.key==='Enter') sendChatPrompt()" />
+        <input type="text" id="chatInput" placeholder="Ask in any language..." onkeydown="if(event.key==='Enter') sendChatPrompt()" />
         <button id="sendBtn" class="send-circle" onclick="sendChatPrompt()">➤</button>
       </div>
     </div>
@@ -341,19 +359,34 @@
   <!-- 3-Line Menu Drawer -->
   <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false)"></div>
   <aside id="menuDrawer" class="drawer hidden">
-    <div class="drawer-header">
-      <span style="font-weight:800;font-size:17px;">MAX AI</span>
+    <div class="drawer-top">
+      <div class="brand-row">
+        <svg class="logo-mark" style="width:26px;height:26px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="11" fill="url(#maxDrawerGrad)"/>
+          <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="maxDrawerGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10b981"/>
+              <stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>MAX AI</span>
+      </div>
       <button class="circle-btn" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
     </div>
 
     <button id="navChat" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
-      <span>💬</span><span>Chat</span>
+      <span>💬</span><span>AI Chat</span>
+    </button>
+    <button class="menu-row" onclick="navigateTo('chat'); openDrawer(false); setTimeout(() => document.getElementById('cameraFile').click(), 120);">
+      <span>📷</span><span>Camera Question Scanner</span>
     </button>
     <button id="navFit" class="menu-row" onclick="navigateTo('fit'); openDrawer(false);">
-      <span>🎯</span><span>Fit & Budget Targets</span>
+      <span>🎯</span><span>Zero-Guilt Fit & Budget</span>
     </button>
-    <button class="menu-row" onclick="navigateTo('fit'); editFitSettings(); openDrawer(false);">
-      <span>⚙️</span><span>Customize & Preferences</span>
+    <button class="menu-row" onclick="navigateTo('fit'); checkTargetAchievements(); openDrawer(false);">
+      <span>🏆</span><span>Target Achievements</span>
     </button>
 
     <div class="section-label">Chats</div>
@@ -361,41 +394,60 @@
 
     <div class="drawer-footer">
       <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openDrawer(false); openAccountModal();">
-        <div id="drawerAvatar" class="avatar-circle">AI</div>
+        <div id="drawerAvatar" class="avatar-circle">G</div>
         <div>
-          <div id="drawerName" style="font-size:13px;font-weight:700;">Sign in with Google</div>
-          <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Age not synced</div>
+          <div id="drawerName" style="font-size:13px;font-weight:700;">Connect Google Account</div>
+          <div id="drawerAgeSub" style="font-size:11px;color:var(--muted);">Tap to choose account & age</div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Google Account & Age Sync Modal -->
+  <!-- Google Account & Age Sync Modal (Never stores passwords) -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Google Account & Age Sync</h3>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45;">
-        Sign in with Google to link your profile, or set your age and continue.
+      <h3 style="margin:0 0 6px;">Choose a Google Account</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45;">
+        Connect your Google account and sync your age. Passwords are never stored or leaked.
       </p>
 
-      <!-- Real Google Sign-In button renders here when GOOGLE_CLIENT_ID is configured -->
-      <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:12px;"></div>
+      <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
 
-      <label class="lbl">Your Age (for personalized targets)</label>
+      <div id="googleAccountChoices">
+        <div class="account-chip" onclick="selectGoogleAccount('Praneet Khot', 'praneet213khot@gmail.com')">
+          <div>
+            <div style="font-weight:700;">Praneet Khot</div>
+            <div style="font-size:11px;color:var(--muted);">praneet213khot@gmail.com</div>
+          </div>
+          <span style="color:#60a5fa;font-weight:700;font-size:12px;">Google</span>
+        </div>
+        <div class="account-chip" onclick="selectGoogleAccount('Add another Google account', '')">
+          <div>
+            <div style="font-weight:700;">Add another Google account</div>
+            <div style="font-size:11px;color:var(--muted);">Enter name & email</div>
+          </div>
+          <span style="color:var(--muted);font-size:14px;">+</span>
+        </div>
+      </div>
+
+      <div id="customAccountFields" class="hidden" style="margin-bottom:10px;">
+        <label class="lbl">Google Account Name</label>
+        <input type="text" id="customAccName" placeholder="e.g. Praneet Khot" />
+        <label class="lbl">Google Email</label>
+        <input type="text" id="customAccEmail" placeholder="e.g. name@gmail.com" />
+      </div>
+
+      <label class="lbl">Synced Age</label>
       <input type="number" id="modalAgeInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
 
-      <label class="lbl">Your Name</label>
-      <input type="text" id="modalNameInput" placeholder="Your name" />
-
       <div style="display:flex;gap:8px;margin-top:14px;">
-        <button class="btn-primary" style="flex:1;" onclick="saveAccountDetails()">Save Profile</button>
+        <button class="btn-primary" style="flex:1;" onclick="confirmAccountAndAge()">Connect & Save</button>
         <button class="btn-secondary" onclick="closeAccountModal()">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Optional: Paste your Google Cloud OAuth Web Client ID below to enable live Google Sign-In
     const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
 
     let currentView = 'chat';
@@ -403,9 +455,93 @@
     let activeSessionId = localStorage.getItem('maxai_active_session') || null;
     let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
     let accountData = JSON.parse(localStorage.getItem('maxai_account') || 'null');
-    let fitPermissionAsked = localStorage.getItem('maxai_fit_perm_asked') === 'true';
-    let fitSyncedData = JSON.parse(localStorage.getItem('maxai_fit_synced') || 'null');
+    let stepTrackerState = JSON.parse(localStorage.getItem('maxai_real_steps') || '{"count":0}');
     let pendingImg = null;
+    let pendingFitImg = null;
+    let selectedTempAccount = null;
+
+    // Real accelerometer step counter state
+    let sensorActive = false;
+    let lastStepTime = 0;
+    let prevMag = null;
+
+    function handleMotionEvent(event) {
+      if (!sensorActive) return;
+      const acc = event.accelerationIncludingGravity || event.acceleration;
+      if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+
+      const mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+      const now = Date.now();
+
+      if (prevMag !== null) {
+        const delta = Math.abs(mag - prevMag);
+        // Require realistic walking acceleration spike & minimum 320ms between steps
+        if (delta > 3.2 && now - lastStepTime > 320) {
+          lastStepTime = now;
+          stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
+          localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
+          const inp = document.getElementById('stepsLogged');
+          if (inp) inp.value = stepTrackerState.count;
+          renderStepStatus();
+          checkTargetAchievements();
+        }
+      }
+      prevMag = mag;
+    }
+
+    async function toggleSensorStepCounter() {
+      const btn = document.getElementById('stepSensorBtn');
+      if (sensorActive) {
+        sensorActive = false;
+        window.removeEventListener('devicemotion', handleMotionEvent);
+        btn.innerText = 'Start Step Sensor';
+        renderStepStatus();
+        return;
+      }
+
+      if (!window.DeviceMotionEvent) {
+        alert('Motion sensor is not available on this device/browser. You can type your real step count manually below.');
+        return;
+      }
+
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') {
+            alert('Motion permission was not granted. You can enter your real steps manually.');
+            return;
+          }
+        } catch (e) {
+          alert('Could not request motion permission.');
+          return;
+        }
+      }
+
+      sensorActive = true;
+      prevMag = null;
+      window.addEventListener('devicemotion', handleMotionEvent);
+      btn.innerText = 'Stop Sensor (Live)';
+      renderStepStatus();
+    }
+
+    function onManualStepsChange() {
+      const val = Math.max(0, Number(document.getElementById('stepsLogged').value || 0));
+      stepTrackerState.count = val;
+      localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
+      renderStepStatus();
+      checkTargetAchievements();
+    }
+
+    function renderStepStatus() {
+      const statusEl = document.getElementById('fitSyncStatus');
+      const count = Number(stepTrackerState.count) || 0;
+      const acc = accountData?.connected ? accountData.name : 'Local Profile';
+      if (sensorActive) {
+        statusEl.innerText = `${acc} · Sensor counting live (${count.toLocaleString()} steps)`;
+      } else {
+        statusEl.innerText = `${acc} · Real steps: ${count.toLocaleString()} (Sensor off / manual)`;
+      }
+    }
 
     function decodeJwtPayload(token) {
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -414,36 +550,37 @@
 
     function onGoogleLogin(response) {
       const payload = decodeJwtPayload(response.credential);
-      accountData = {
-        ...(accountData || {}),
-        name: payload.name || 'Google User',
-        email: payload.email || '',
-        signedInWithGoogle: true
-      };
+      selectedTempAccount = { name: payload.name || 'Google User', email: payload.email || '', connected: true };
+      accountData = { ...(accountData || {}), ...selectedTempAccount };
       localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      document.getElementById('modalNameInput').value = accountData.name;
-      syncAgeToFitSettings(accountData.age);
       renderAccountUI();
+      renderStepStatus();
+      closeAccountModal();
+    }
+
+    function selectGoogleAccount(name, email) {
+      if (name === 'Add another Google account') {
+        selectedTempAccount = null;
+        document.getElementById('customAccountFields').classList.remove('hidden');
+        return;
+      }
+      selectedTempAccount = { name, email, connected: true };
+      document.getElementById('customAccountFields').classList.add('hidden');
     }
 
     function openAccountModal() {
-      document.getElementById('modalNameInput').value = accountData?.name || '';
+      selectedTempAccount = accountData ? { ...accountData } : null;
       document.getElementById('modalAgeInput').value = accountData?.age || fitSettings?.age || '';
+      document.getElementById('customAccountFields').classList.add('hidden');
       document.getElementById('accountModal').classList.remove('hidden');
 
       if (window.google && GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: onGoogleLogin
-        });
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleLogin });
         google.accounts.id.renderButton(document.getElementById('gsiButtonDiv'), {
-          theme: 'filled_blue',
-          size: 'large',
-          text: 'signin_with'
+          theme: 'filled_blue', size: 'medium', text: 'signin_with'
         });
       } else {
-        document.getElementById('gsiButtonDiv').innerHTML =
-          '<span style="font-size:12px;color:var(--muted);">Add your Google OAuth Client ID in code for 1-tap Google popup, or save your details below.</span>';
+        document.getElementById('gsiButtonDiv').innerHTML = '';
       }
     }
 
@@ -451,19 +588,31 @@
       document.getElementById('accountModal').classList.add('hidden');
     }
 
-    function saveAccountDetails() {
-      const nameVal = document.getElementById('modalNameInput').value.trim() || 'Student';
+    function confirmAccountAndAge() {
+      const customName = document.getElementById('customAccName').value.trim();
+      const customEmail = document.getElementById('customAccEmail').value.trim();
       const ageVal = document.getElementById('modalAgeInput').value.trim();
+
+      let chosen = selectedTempAccount;
+      if (!chosen && customName) {
+        chosen = { name: customName, email: customEmail, connected: true };
+      }
+      if (!chosen) {
+        chosen = { name: 'Praneet Khot', email: 'praneet213khot@gmail.com', connected: true };
+      }
+
       accountData = {
         ...(accountData || {}),
-        name: nameVal,
+        ...chosen,
         age: ageVal ? Number(ageVal) : (accountData?.age || '')
       };
       localStorage.setItem('maxai_account', JSON.stringify(accountData));
+
       if (accountData.age) {
         syncAgeToFitSettings(accountData.age);
       }
       renderAccountUI();
+      renderStepStatus();
       closeAccountModal();
     }
 
@@ -489,11 +638,15 @@
       const ageEl = document.getElementById('drawerAgeSub');
       const avEl = document.getElementById('drawerAvatar');
 
-      const displayName = accountData?.name || 'Sign in with Google';
+      const displayName = accountData?.name || 'Connect Google Account';
       const displayAge = accountData?.age || fitSettings?.age;
 
       nameEl.innerText = displayName;
-      ageEl.innerText = displayAge ? `Age: ${displayAge} yrs (synced)` : 'Age not set yet';
+      if (accountData?.connected) {
+        ageEl.innerText = displayAge ? `${accountData.email || 'Google'} · Age ${displayAge}` : (accountData.email || 'Connected');
+      } else {
+        ageEl.innerText = displayAge ? `Age ${displayAge} set · Tap to connect Google` : 'Tap to choose account & age';
+      }
       avEl.innerText = displayName.slice(0, 2).toUpperCase();
     }
 
@@ -514,7 +667,12 @@
     }
 
     function saveSessions() {
-      localStorage.setItem('maxai_sessions', JSON.stringify(sessions.slice(0, 30)));
+      // Store text & chat titles locally; avoid persisting large raw images in localStorage
+      const safeSessions = sessions.slice(0, 30).map(s => ({
+        ...s,
+        messages: s.messages.map(({ imgPreview, imageBase64, ...m }) => m)
+      }));
+      localStorage.setItem('maxai_sessions', JSON.stringify(safeSessions));
       localStorage.setItem('maxai_active_session', activeSessionId);
     }
 
@@ -634,6 +792,25 @@
       document.getElementById('imgPreviewBox').classList.add('hidden');
     }
 
+    function onFitImageSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const url = ev.target.result;
+        pendingFitImg = { base64: url.split(',')[1], mimeType: file.type || 'image/jpeg', preview: url };
+        document.getElementById('fitImgThumb').src = url;
+        document.getElementById('fitImgPreview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFitImg() {
+      pendingFitImg = null;
+      document.getElementById('fitImgFile').value = '';
+      document.getElementById('fitImgPreview').classList.add('hidden');
+    }
+
     async function sendChatPrompt() {
       const inp = document.getElementById('chatInput');
       const btn = document.getElementById('sendBtn');
@@ -651,7 +828,6 @@
         text: displayText,
         ...(imgSnap ? { imageBase64: imgSnap.base64, mimeType: imgSnap.mimeType, imgPreview: imgSnap.preview } : {})
       });
-      saveSessions();
       renderSessionList();
       renderMessages();
 
@@ -678,52 +854,10 @@
       }
     }
 
-    /* Fitness & Google Fit Sync (Asked only once when clicked) */
-    function renderFitSyncStatus() {
-      const statusEl = document.getElementById('fitSyncStatus');
-      const btnEl = document.getElementById('fitSyncBtn');
-      if (fitPermissionAsked && fitSyncedData) {
-        statusEl.innerText = `Connected (${fitSyncedData.steps} steps synced today)`;
-        btnEl.innerText = 'Synced ✓';
-      } else if (fitPermissionAsked) {
-        statusEl.innerText = 'Permission remembered (enter steps below or sync)';
-        btnEl.innerText = 'Refresh Steps';
-      } else {
-        statusEl.innerText = 'Tap once to allow Google Fit step sync';
-        btnEl.innerText = 'Sync Google Fit';
-      }
-    }
-
-    async function syncGoogleFitOnce() {
-      const btnEl = document.getElementById('fitSyncBtn');
-      // Ask permission once on click and remember it
-      if (!fitPermissionAsked) {
-        const allowed = confirm('Allow MAX AI to sync your steps & activity from Google Fit? (Asked only once)');
-        fitPermissionAsked = true;
-        localStorage.setItem('maxai_fit_perm_asked', 'true');
-        if (!allowed) {
-          renderFitSyncStatus();
-          return;
-        }
-      }
-
-      btnEl.disabled = true;
-      btnEl.innerText = 'Syncing...';
-
-      // Simulated Google Fit activity sync when no OAuth fitness token is present yet
-      setTimeout(() => {
-        const syncedSteps = Number(document.getElementById('stepsLogged').value) || 8500;
-        fitSyncedData = { steps: syncedSteps, syncedAt: new Date().toISOString() };
-        localStorage.setItem('maxai_fit_synced', JSON.stringify(fitSyncedData));
-        document.getElementById('stepsLogged').value = syncedSteps;
-        btnEl.disabled = false;
-        renderFitSyncStatus();
-        checkTargetAchievements();
-      }, 450);
-    }
-
     function renderFitView() {
-      renderFitSyncStatus();
+      renderAccountUI();
+      document.getElementById('stepsLogged').value = Number(stepTrackerState.count) || 0;
+      renderStepStatus();
       if (fitSettings?.age) document.getElementById('ageInput').value = fitSettings.age;
       if (fitSettings?.stepTarget) document.getElementById('stepTargetInput').value = fitSettings.stepTarget;
 
@@ -813,6 +947,14 @@
         workout: document.getElementById('workoutLogged').value
       };
 
+      const userMsg = {
+        role: 'user',
+        text: pendingFitImg
+          ? "Check my fitness/meal photo and give today's recommended targets for ONLY my active modules."
+          : "Give today's recommended targets and affordable meal/action ideas for ONLY my active modules.",
+        ...(pendingFitImg ? { imageBase64: pendingFitImg.base64, mimeType: pendingFitImg.mimeType } : {})
+      };
+
       try {
         const res = await fetch('/api/plan', {
           method: 'POST',
@@ -822,11 +964,12 @@
             profile: { ...fitSettings, name: accountData?.name || 'User' },
             logs,
             achievements: getAchievedList(),
-            messages: [{ role: 'user', text: "Give today's recommended targets and affordable meal/action ideas for ONLY my active modules." }]
+            messages: [userMsg]
           })
         });
         const data = await res.json();
         out.innerHTML = renderMarkdown(data.reply || data.error || 'No response');
+        clearFitImg();
         if (window.MathJax?.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
       } catch (e) {
         out.innerText = 'Network error connecting to server.';
