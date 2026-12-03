@@ -20,37 +20,72 @@ User Preferences:
 - Today's Optional Check-in: Steps=${logs?.steps || 'Not logged'}, Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}`;
 
   const generalInstruction = `
-You are MAX AI, a smart, helpful, step-by-step AI assistant (like ChatGPT).
+You are MAX AI, a comprehensive, helpful AI assistant like ChatGPT.
 RULES:
-- Help clearly with homework (math, physics, chemistry, coding, English, exam prep), explanations, summaries, and everyday questions.
-- For math and science homework, show clear step-by-step reasoning so the student actually learns how to solve it.
-- Keep formatting clean and mobile-friendly using short paragraphs and bullet points.`;
+- Answer questions across ALL topics and subjects (homework, math, physics, chemistry, biology, history, geography, English, programming/coding, general knowledge, study tips, explanations, and everyday questions).
+- When a user scans or uploads an image of a question or textbook problem, read the image carefully, state or solve the question clearly step-by-step, and explain the concept so they learn it easily.
+- Never refuse normal educational or general queries; if something is slightly ambiguous, give the most helpful answer first and offer quick follow-ups.`;
 
   const systemText = mode === 'fitness' ? fitnessInstruction : generalInstruction;
 
   const contents = (messages && messages.length > 0)
-    ? messages.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }))
+    ? messages.map(m => {
+        const parts = [];
+        if (m.imageBase64 && m.mimeType) {
+          parts.push({
+            inlineData: {
+              mimeType: m.mimeType,
+              data: m.imageBase64
+            }
+          });
+        }
+        parts.push({
+          text: m.text || (m.imageBase64 ? 'Read the question in this photo and solve it step-by-step.' : '')
+        });
+        return {
+          role: m.role === 'user' ? 'user' : 'model',
+          parts
+        };
+      })
     : [{ role: 'user', parts: [{ text: "Give me today's recommended targets for ONLY my active modules." }] }];
 
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemText }] },
-          contents
-        }),
+  // Try free-tier models in order so a temporary spike on one doesn't block your answer
+  const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  let lastError = 'All models are currently busy. Please try again in a moment.';
+
+  for (const modelName of modelsToTry) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${process.env.GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemText }] },
+            contents
+          }),
+        }
+      );
+      const data = await response.json();
+
+      if (response.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          return res.status(200).json({ reply: text, modelUsed: modelName });
+        }
       }
-    );
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data?.error?.message || 'Gemini API error' });
+
+      lastError = data?.error?.message || `Error from ${modelName}`;
+      // Retry next model if high demand / rate-limited / temporary error
+      if (response.status === 429 || response.status === 503 || response.status >= 500) {
+        continue;
+      } else {
+        return res.status(response.status).json({ error: lastError });
+      }
+    } catch (err) {
+      lastError = 'Network error connecting to Gemini API.';
     }
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
-    res.status(200).json({ reply: text });
-  } catch (err) {
-    res.status(500).json({ error: 'Server connection failed' });
   }
+
+  return res.status(503).json({ error: lastError });
 }
