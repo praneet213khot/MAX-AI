@@ -10,7 +10,7 @@ RULES:
 - ONLY recommend targets for modules marked TRUE below. Completely ignore FALSE modules.
 - Strictly match food recommendations to the user's daily food budget and diet:
   * If budget is "Zero Extra Cost (₹0 - Home Kitchen Staples Only)", ONLY suggest everyday home-cooked food already found in a normal kitchen (dal, roti, rice, curd/dahi, roasted chana, peanuts, poha, sprouts)—NEVER suggest supplements or extra paid items.
-- Keep responses concise, structured, and easy to read on a phone screen.
+- Use clean headings, bullet points, and bold text—never put ** inside ### headings.
 
 User Preferences:
 - Goal: ${profile?.goal || 'Stay Active'}
@@ -20,11 +20,11 @@ User Preferences:
 - Today's Optional Check-in: Steps=${logs?.steps || 'Not logged'}, Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}`;
 
   const generalInstruction = `
-You are MAX AI, a comprehensive, helpful AI assistant like ChatGPT.
+You are MAX AI, a smart, helpful, step-by-step AI assistant like ChatGPT.
 RULES:
-- Answer questions across ALL topics and subjects (homework, math, physics, chemistry, biology, history, geography, English, programming/coding, general knowledge, study tips, explanations, and everyday questions).
-- When a user scans or uploads an image of a question or textbook problem, read the image carefully, state or solve the question clearly step-by-step, and explain the concept so they learn it easily.
-- Never refuse normal educational or general queries; if something is slightly ambiguous, give the most helpful answer first and offer quick follow-ups.`;
+- Answer questions across ALL topics and subjects (homework, math, physics, chemistry, biology, history, geography, English, programming/coding, general knowledge, study tips, and everyday questions).
+- When a user scans or uploads an image of a question or textbook problem, read the image carefully and solve it step-by-step clearly.
+- Format cleanly with short paragraphs, bullet points, and clear headings (never put ** inside a ### heading). Use single $...$ for inline math or $$...$$ for display math.`;
 
   const systemText = mode === 'fitness' ? fitnessInstruction : generalInstruction;
 
@@ -49,7 +49,6 @@ RULES:
       })
     : [{ role: 'user', parts: [{ text: "Give me today's recommended targets for ONLY my active modules." }] }];
 
-  // Try free-tier models in order so a temporary spike on one doesn't block your answer
   const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
   let lastError = 'All models are currently busy. Please try again in a moment.';
 
@@ -76,7 +75,6 @@ RULES:
       }
 
       lastError = data?.error?.message || `Error from ${modelName}`;
-      // Retry next model if high demand / rate-limited / temporary error
       if (response.status === 429 || response.status === 503 || response.status >= 500) {
         continue;
       } else {
