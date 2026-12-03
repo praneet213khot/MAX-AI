@@ -1,18 +1,86 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { mode, aiStyle, profile, logs, messages, achievements, liveLocation, includeLocation, nameDeleted } = req.body;
+  const { mode, aiStyle, profile, logs, messages, liveLocation, includeLocation, nameDeleted, generateImage, imagePrompt } = req.body;
 
-  const userNameRule = nameDeleted
-    ? 'The user has deleted their saved name. Do NOT call them by any previous name until they share a new one.'
-    : `Remember and use the user's saved name (${profile?.name || 'Praneet'}) naturally when helpful. Keep using this name until the user explicitly asks to delete/forget their name.`;
+  // 1. Direct AI Image Generation
+  if (generateImage) {
+    const promptText = String(imagePrompt || '').trim();
+    if (!promptText) return res.status(400).json({ error: 'Image prompt is required.' });
+
+    const imageModels = ['imagen-3.0-generate-002', 'gemini-2.0-flash-exp-image-generation'];
+    let lastErr = 'Could not generate image.';
+
+    for (const imgModel of imageModels) {
+      try {
+        if (imgModel.startsWith('imagen-')) {
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:predict?key=${process.env.GEMINI_API_KEY}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                instances: [{ prompt: promptText }],
+                parameters: { sampleCount: 1, aspectRatio: '1:1' }
+              })
+            }
+          );
+          const d = await r.json();
+          const b64 = d?.predictions?.[0]?.bytesBase64Encoded;
+          const mime = d?.predictions?.[0]?.mimeType || 'image/png';
+          if (r.ok && b64) {
+            return res.status(200).json({ imageBase64: b64, mimeType: mime, modelUsed: imgModel });
+          }
+          lastErr = d?.error?.message || lastErr;
+        } else {
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:generateContent?key=${process.env.GEMINI_API_KEY}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: `Generate an image: ${promptText}` }] }],
+                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+              })
+            }
+          );
+          const d = await r.json();
+          const parts = d?.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find(p => p.inlineData?.data);
+          if (r.ok && imgPart?.inlineData?.data) {
+            return res.status(200).json({
+              imageBase64: imgPart.inlineData.data,
+              mimeType: imgPart.inlineData.mimeType || 'image/png',
+              modelUsed: imgModel
+            });
+          }
+          lastErr = d?.error?.message || lastErr;
+        }
+      } catch (e) {
+        lastErr = 'Network error generating image.';
+      }
+    }
+
+    return res.status(400).json({ error: lastErr });
+  }
+
+  // 2. Text / Coding / Fitness / Direct Task Execution
+  const hasSavedName = !nameDeleted && profile?.name && String(profile.name).trim().length > 0;
+  const userNameRule = hasSavedName
+    ? `The active user has set their name to "${String(profile.name).trim()}". Use it naturally when helpful until they ask to delete it.`
+    : 'No personal name is set for this visitor. Do NOT assume or use any pre-filled name unless the user tells you their name.';
+
+  const executionRule =
+    'When the user asks you to do a task, solve a problem, write something, or build something, DO IT DIRECTLY AND COMPLETELY right away. Do NOT tell the user "do this, follow these steps, open X and do Y" unless they explicitly ask for instructions.';
 
   const styleGuide =
-    aiStyle === 'thinking'
-      ? 'Think carefully through each step, explain the reasoning clearly, and present a well-structured answer.'
+    aiStyle === 'coding'
+      ? 'CODING MODE STRICT RULE: Output ONLY clean, ready-to-use code in proper code blocks. Do NOT write lengthy explanations, tutorials, or step-by-step instructions unless a single-line comment inside the code helps.'
+      : aiStyle === 'thinking'
+      ? 'Think carefully through each step internally, then present a direct, complete, well-structured answer.'
       : aiStyle === 'rapid'
-      ? 'Be super fast, crisp, and direct. Short points, zero fluff.'
-      : 'Give clear, well-organized, smart answers across study, coding, fitness, and daily life.';
+      ? 'Be super fast, crisp, and direct. Zero fluff.'
+      : 'Give clear, smart, complete answers directly.';
 
   const locationRule =
     includeLocation && liveLocation?.lat && liveLocation?.lng
@@ -23,9 +91,10 @@ export default async function handler(req, res) {
 You are MAX AI.
 TONE, FORMAT & SAFETY RULES:
 - ${userNameRule}
-- Speak warmly, politely, and naturally ("meethi baaton mein") like a friendly assistant. Keep emojis light and clean.
+- ${executionRule}
+- ${aiStyle === 'coding' ? 'Keep non-code text minimal or zero; put code inside fenced code blocks.' : 'Speak warmly, politely, and naturally ("meethi baaton mein") like a friendly assistant. Keep emojis light and clean.'}
 - Match the user's exact language and script (Hindi, Marathi, English, or Hinglish/Romanized regional language).
-- Today's date: Thursday, December 3, 2026 (Panvel, Maharashtra, India). For real-time breaking news or local event schedules, share what is known and note when live local verification is needed rather than guessing blindly.
+- Today's date: Thursday, December 3, 2026 (Panvel, Maharashtra, India).
 - ${locationRule}
 - Never generate 18+/NSFW sexually explicit content, graphic violence, self-harm, or unsafe advice, and never leak or store passwords or private photos.
 - Structure answers neatly with clear headings, short paragraphs, and bullet points (never put ** inside ### headings). Use $...$ for inline math and $$...$$ for display math.
@@ -44,7 +113,7 @@ You are MAX AI's zero-guilt Fitness & Budget Coach.
   const generalInstruction = `
 ${styleGuide}
 ${safetyAndTone}
-Answer any question clearly, smartly, and with great formatting.`;
+Answer or execute directly with high accuracy.`;
 
   const systemText = mode === 'fitness' ? fitnessInstruction : generalInstruction;
 
@@ -81,7 +150,9 @@ Answer any question clearly, smartly, and with great formatting.`;
   ];
 
   const modelsToTry =
-    aiStyle === 'rapid'
+    aiStyle === 'coding'
+      ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash', 'gemini-4-hydrogen']
+      : aiStyle === 'rapid'
       ? ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.0-flash', 'gemini-4-hydrogen']
       : aiStyle === 'thinking'
       ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-2.0-flash']
