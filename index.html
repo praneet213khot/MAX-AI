@@ -2,89 +2,212 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zero-Guilt AI Fit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MAX AI — Study, Chat & Zero-Guilt Fitness</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    h2, h3 { margin: 0 0 10px; }
-    label { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; }
-    select, input[type="text"], input[type="number"] { background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px; width: 100%; margin-top: 6px; box-sizing: border-box; }
-    button { background: #22c55e; color: #052e16; font-weight: 700; border: none; border-radius: 10px; padding: 12px; width: 100%; font-size: 16px; margin-top: 10px; cursor: pointer; }
-    button.secondary { background: #334155; color: #e2e8f0; font-size: 13px; padding: 8px; }
-    .hidden { display: none; }
-    #output { white-space: pre-wrap; line-height: 1.5; font-size: 15px; }
+    :root {
+      --bg: #090d16;
+      --card: #131926;
+      --primary: #10b981;
+      --accent: #06b6d4;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 480px; padding-bottom: 30px; }
+
+    /* Header & Mode Tabs */
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #042f1a; font-size: 19px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    .sub { font-size: 11px; color: var(--muted); margin: 1px 0 0; }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none;
+      padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px;
+      margin: 0; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #042f1a;
+    }
+
+    /* Cards & Forms */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .row:last-of-type { border-bottom: none; }
+    label.lbl { display: block; font-size: 11px; color: var(--muted); margin: 11px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%; background: #0b101b; color: #fff;
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 14px; font-family: inherit;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #042f1a; font-weight: 800; border: none; border-radius: 12px;
+      padding: 13px; width: 100%; font-size: 14px; margin-top: 12px; cursor: pointer;
+    }
+    button.sec { background: #1e293b; color: #e2e8f0; border: none; width: auto; padding: 6px 11px; font-size: 12px; margin: 0; border-radius: 8px; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Chat Interface */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .chip {
+      background: #1e293b; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 20px; padding: 6px 12px; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; height: 370px; overflow-y: auto; padding-right: 2px; margin-bottom: 10px; }
+    .msg { padding: 11px 13px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; border-bottom-right-radius: 4px; }
+    .msg.ai { background: #0b101b; border: 1px solid var(--border); align-self: flex-start; width: 100%; }
+    .chat-bar { display: flex; gap: 8px; align-items: center; }
+    .chat-bar input { flex: 1; }
+    .chat-bar button { width: auto; margin: 0; padding: 11px 16px; }
   </style>
 </head>
 <body>
-  <h2>⚡ Pocket Fit AI</h2>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1>MAX AI</h1>
+          <p class="sub">Homework Assistant & Zero-Guilt Fit Coach</p>
+        </div>
+      </div>
+      <button class="sec" onclick="clearCurrentChat()">New Chat</button>
+    </header>
 
-  <!-- ONE-TIME SETUP CARD -->
-  <div id="setupCard" class="card">
-    <h3>1. Set Your Preferences Once</h3>
-    <p style="font-size:13px;color:#94a3b8;">Turn ON only what you care about. Everything else stays hidden.</p>
-    <label><span>Track Daily Steps</span><input type="checkbox" id="useSteps" checked /></label>
-    <label><span>Gym / Home Workouts</span><input type="checkbox" id="useWorkout" checked /></label>
-    <label><span>Hydration Targets</span><input type="checkbox" id="useWater" checked /></label>
-    <label><span>Budget Meal Targets</span><input type="checkbox" id="useMeals" checked /></label>
-
-    <div style="margin-top:10px;">
-      <small>Goal</small>
-      <select id="goal">
-        <option value="Build Muscle & Strength">Build Muscle & Strength</option>
-        <option value="Lose Fat Sustainably">Lose Fat Sustainably</option>
-        <option value="Stay Active & Energized">Stay Active & Energized</option>
-      </select>
-    </div>
-    <div style="margin-top:10px;">
-      <small>Workout Mode</small>
-      <select id="workoutPlace">
-        <option value="Gym">Gym</option>
-        <option value="Home (No Equipment)">Home (No Equipment)</option>
-      </select>
-    </div>
-    <div style="margin-top:10px;">
-      <small>Daily Food Budget</small>
-      <select id="budget">
-        <option value="Tight Student Budget (₹100-150/day)">Tight Student Budget (₹100–150/day)</option>
-        <option value="Moderate Home Meals (₹150-300/day)">Moderate Home Meals (₹150–300/day)</option>
-        <option value="Flexible Budget">Flexible Budget</option>
-      </select>
-    </div>
-    <div style="margin-top:10px;">
-      <small>Diet</small>
-      <select id="diet">
-        <option value="Vegetarian">Vegetarian</option>
-        <option value="Eggetarian">Eggetarian</option>
-        <option value="Non-Vegetarian">Non-Vegetarian</option>
-      </select>
-    </div>
-    <button onclick="saveSetup()">Save Preferences</button>
-  </div>
-
-  <!-- DAILY DASHBOARD (ONLY SHOWS SAVED MODULES) -->
-  <div id="dashCard" class="card hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3>Today's Targets</h3>
-      <button class="secondary" style="width:auto;margin:0;" onclick="editSetup()">Edit Modules</button>
+    <!-- TWO MAIN TABS -->
+    <div class="tabs">
+      <button id="tabChat" class="tab-btn active" onclick="switchTab('chat')">💬 AI Chat & Homework</button>
+      <button id="tabFit" class="tab-btn" onclick="switchTab('fit')">🎯 Fit & Budget Targets</button>
     </div>
 
-    <div id="stepBox" style="margin-top:10px;"><small>Steps so far (optional)</small><input type="number" id="stepsInput" placeholder="e.g. 4500" /></div>
-    <div id="waterBox" style="margin-top:10px;"><small>Water drank so far (optional)</small><input type="text" id="waterInput" placeholder="e.g. 1.5L" /></div>
-    <div id="workoutBox" style="margin-top:10px;"><small>Gym / Workout note (optional)</small><input type="text" id="workoutInput" placeholder="e.g. Chest day, 30 mins" /></div>
+    <!-- TAB 1: CHATGPT-STYLE HOMEWORK & GENERAL AI -->
+    <div id="viewChat">
+      <div class="card" style="padding:12px;">
+        <div class="chips">
+          <span class="chip" onclick="quickAsk('Explain Newton\'s 3 laws with simple real-life examples')">📚 Physics Help</span>
+          <span class="chip" onclick="quickAsk('Solve step-by-step: 2x^2 - 7x + 3 = 0')">➗ Solve Math</span>
+          <span class="chip" onclick="quickAsk('Summarize this topic in 5 easy exam points: ')">📝 Exam Notes</span>
+          <span class="chip" onclick="quickAsk('Give me a high-protein ₹0 home kitchen meal idea')">🥗 ₹0 Protein Idea</span>
+        </div>
 
-    <button id="genBtn" onclick="getPlan()">Get My Recommended Targets</button>
-  </div>
+        <div id="generalChatBox" class="chat-box">
+          <div class="msg ai">Hey! I'm MAX AI. Ask me any homework question (Math, Physics, Chemistry, English, Coding) or anything else—just like ChatGPT.</div>
+        </div>
 
-  <div id="resultCard" class="card hidden">
-    <h3>Your Recommended Plan</h3>
-    <div id="output"></div>
+        <div class="chat-bar">
+          <input type="text" id="generalInput" placeholder="Ask homework, coding, or anything..." onkeydown="if(event.key==='Enter') sendGeneralChat()" />
+          <button id="generalSendBtn" class="primary" onclick="sendGeneralChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ZERO-GUILT FITNESS & BUDGET TARGETS -->
+    <div id="viewFit" class="hidden">
+      <!-- ONE-TIME PREFERENCES -->
+      <div id="setupCard" class="card">
+        <h3 style="margin:0 0 4px;">Set Your Focus Once</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Only active modules get calculated. Zero BMI pressure.</p>
+
+        <div class="row"><span>🚶 Track Daily Steps</span><input type="checkbox" id="useSteps" checked /></div>
+        <div class="row"><span>🏋️ Gym / Home Workouts</span><input type="checkbox" id="useWorkout" checked /></div>
+        <div class="row"><span>💧 Water & Hydration</span><input type="checkbox" id="useWater" checked /></div>
+        <div class="row"><span>🥗 Budget Meal Targets</span><input type="checkbox" id="useMeals" checked /></div>
+
+        <label class="lbl">Goal</label>
+        <select id="goal">
+          <option value="Build Muscle & Strength">Build Muscle & Strength</option>
+          <option value="Lose Fat Sustainably">Lose Fat Sustainably</option>
+          <option value="Stay Active & Energized">Stay Active & Energized</option>
+        </select>
+
+        <label class="lbl">Workout Mode</label>
+        <select id="workoutPlace">
+          <option value="Gym">Gym</option>
+          <option value="Home (No Equipment)">Home (No Equipment)</option>
+        </select>
+
+        <label class="lbl">Daily Food Budget</label>
+        <select id="budget">
+          <option value="Zero Extra Cost (₹0 - Home Kitchen Staples Only)">Free / ₹0 Extra (Home Kitchen Staples Only)</option>
+          <option value="Tight Student Budget (₹100-150/day)">Tight Student Budget (₹100–150/day)</option>
+          <option value="Moderate Home Meals (₹150-300/day)">Moderate Home Meals (₹150–300/day)</option>
+          <option value="Flexible Budget">Flexible Budget</option>
+        </select>
+
+        <label class="lbl">Diet Preference</label>
+        <select id="diet">
+          <option value="Vegetarian">Vegetarian</option>
+          <option value="Eggetarian">Eggetarian</option>
+          <option value="Non-Vegetarian">Non-Vegetarian</option>
+        </select>
+
+        <button class="primary" onclick="saveSetup()">Save Preferences</button>
+      </div>
+
+      <!-- DAILY TARGET GENERATOR & FOLLOW-UP -->
+      <div id="dashCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;">Today's Targets</h3>
+          <button class="sec" onclick="editSetup()">Edit Modules</button>
+        </div>
+
+        <div id="stepBox"><label class="lbl">Steps so far (optional)</label><input type="number" id="stepsInput" placeholder="e.g. 4500" /></div>
+        <div id="waterBox"><label class="lbl">Water drank so far (optional)</label><input type="text" id="waterInput" placeholder="e.g. 1.5L" /></div>
+        <div id="workoutBox"><label class="lbl">Workout note (optional)</label><input type="text" id="workoutInput" placeholder="e.g. Chest day, 30 mins" /></div>
+
+        <button id="fitGenBtn" class="primary" onclick="getFitTargets()">Get Recommended Targets</button>
+
+        <div id="fitResultWrap" class="hidden" style="margin-top:14px;">
+          <div id="fitChatBox" class="chat-box" style="height:260px;"></div>
+          <div class="chat-bar">
+            <input type="text" id="fitFollowInput" placeholder="Ask follow-up (e.g. Swap meal or gym machine)..." onkeydown="if(event.key==='Enter') sendFitFollowup()" />
+            <button id="fitSendBtn" class="primary" onclick="sendFitFollowup()">Ask</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
+    let activeTab = 'chat';
     let profile = JSON.parse(localStorage.getItem('fitProfile') || 'null');
+    let generalHistory = [];
+    let fitHistory = [];
 
-    function render() {
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabChat').classList.toggle('active', tab === 'chat');
+      document.getElementById('tabFit').classList.toggle('active', tab === 'fit');
+      document.getElementById('viewChat').classList.toggle('hidden', tab !== 'chat');
+      document.getElementById('viewFit').classList.toggle('hidden', tab !== 'fit');
+      if (tab === 'fit') renderFit();
+    }
+
+    function renderFit() {
       if (!profile) {
         document.getElementById('setupCard').classList.remove('hidden');
         document.getElementById('dashCard').classList.add('hidden');
@@ -109,7 +232,7 @@
         diet: document.getElementById('diet').value
       };
       localStorage.setItem('fitProfile', JSON.stringify(profile));
-      render();
+      renderFit();
     }
 
     function editSetup() {
@@ -117,10 +240,71 @@
       document.getElementById('dashCard').classList.add('hidden');
     }
 
-    async function getPlan() {
-      const btn = document.getElementById('genBtn');
-      btn.innerText = 'Calculating targets...';
+    function addBubble(boxId, role, text) {
+      const box = document.getElementById(boxId);
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.innerText = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickAsk(promptText) {
+      const input = document.getElementById('generalInput');
+      input.value = promptText;
+      input.focus();
+    }
+
+    function clearCurrentChat() {
+      if (activeTab === 'chat') {
+        generalHistory = [];
+        document.getElementById('generalChatBox').innerHTML =
+          '<div class="msg ai">Fresh chat started! Ask any homework, coding, or everyday question.</div>';
+      } else {
+        fitHistory = [];
+        document.getElementById('fitChatBox').innerHTML = '';
+        document.getElementById('fitResultWrap').classList.add('hidden');
+      }
+    }
+
+    async function sendGeneralChat() {
+      const input = document.getElementById('generalInput');
+      const btn = document.getElementById('generalSendBtn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
       btn.disabled = true;
+      btn.innerText = '...';
+
+      generalHistory.push({ role: 'user', text });
+      addBubble('generalChatBox', 'user', text);
+
+      try {
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'general', messages: generalHistory })
+        });
+        const data = await res.json();
+        const reply = data.reply || ('Error: ' + (data.error || 'Could not answer'));
+        generalHistory.push({ role: 'model', text: reply });
+        addBubble('generalChatBox', 'ai', reply);
+      } catch (e) {
+        addBubble('generalChatBox', 'ai', 'Network error—check your Vercel GEMINI_API_KEY.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Send';
+      }
+    }
+
+    async function runFitRequest(promptText, btnEl, defaultText) {
+      btnEl.disabled = true;
+      btnEl.innerText = '...';
+      document.getElementById('fitResultWrap').classList.remove('hidden');
+
+      fitHistory.push({ role: 'user', text: promptText });
+      addBubble('fitChatBox', 'user', promptText);
 
       const logs = {
         steps: document.getElementById('stepsInput').value,
@@ -128,19 +312,41 @@
         workout: document.getElementById('workoutInput').value
       };
 
-      const res = await fetch('/api/plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile, logs })
-      });
-      const data = await res.json();
-      document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('output').innerText = data.reply || data.error;
-      btn.innerText = 'Get My Recommended Targets';
-      btn.disabled = false;
+      try {
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'fitness', profile, logs, messages: fitHistory })
+        });
+        const data = await res.json();
+        const reply = data.reply || ('Error: ' + (data.error || 'Could not calculate'));
+        fitHistory.push({ role: 'model', text: reply });
+        addBubble('fitChatBox', 'ai', reply);
+      } catch (e) {
+        addBubble('fitChatBox', 'ai', 'Network error—check your connection.');
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = defaultText;
+      }
     }
 
-    render();
+    function getFitTargets() {
+      fitHistory = [];
+      document.getElementById('fitChatBox').innerHTML = '';
+      runFitRequest(
+        "Give today's recommended targets and affordable ideas for my active modules.",
+        document.getElementById('fitGenBtn'),
+        'Get Recommended Targets'
+      );
+    }
+
+    function sendFitFollowup() {
+      const input = document.getElementById('fitFollowInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      runFitRequest(text, document.getElementById('fitSendBtn'), 'Ask');
+    }
   </script>
 </body>
-                                                                                        </html>
+</html>
