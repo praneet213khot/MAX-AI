@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { mode, aiStyle, profile, logs, messages, liveLocation, includeLocation, nameDeleted, generateImage, imagePrompt } = req.body;
+  const { aiStyle, profile, messages, liveLocation, includeLocation, nameDeleted, generateImage, imagePrompt } = req.body;
 
   // 1. Direct AI Image Generation
   if (generateImage) {
@@ -64,18 +64,18 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: lastErr });
   }
 
-  // 2. Text / Coding / Fitness / Direct Task Execution
+  // 2. Direct Execution / Coding / General AI
   const hasSavedName = !nameDeleted && profile?.name && String(profile.name).trim().length > 0;
   const userNameRule = hasSavedName
-    ? `The active user has set their name to "${String(profile.name).trim()}". Use it naturally when helpful until they ask to delete it.`
-    : 'No personal name is set for this visitor. Do NOT assume or use any pre-filled name unless the user tells you their name.';
+    ? `The signed-in user's name is "${String(profile.name).trim()}". Use it naturally when helpful until they ask to delete it.`
+    : 'No personal name is set. Do NOT assume or use any pre-filled name unless the user shares it.';
 
   const executionRule =
     'When the user asks you to do a task, solve a problem, write something, or build something, DO IT DIRECTLY AND COMPLETELY right away. Do NOT tell the user "do this, follow these steps, open X and do Y" unless they explicitly ask for instructions.';
 
   const styleGuide =
     aiStyle === 'coding'
-      ? 'CODING MODE STRICT RULE: Output ONLY clean, ready-to-use code in proper code blocks. Do NOT write lengthy explanations, tutorials, or step-by-step instructions unless a single-line comment inside the code helps.'
+      ? 'CODING MODE STRICT RULE: Output ONLY clean, ready-to-use code in proper code blocks. Do NOT write lengthy explanations, tutorials, or step-by-step instructions.'
       : aiStyle === 'thinking'
       ? 'Think carefully through each step internally, then present a direct, complete, well-structured answer.'
       : aiStyle === 'rapid'
@@ -87,35 +87,19 @@ export default async function handler(req, res) {
       ? `The user explicitly asked about location/travel/nearby places. Current GPS: ${liveLocation.lat.toFixed(5)}, ${liveLocation.lng.toFixed(5)}. Give helpful route/place info and clickable Google Maps links.`
       : `Do NOT mention GPS coordinates, latitude/longitude, or Google Maps unless the user specifically asks about location, directions, travel, or nearby places.`;
 
-  const safetyAndTone = `
+  const systemText = `
 You are MAX AI.
 TONE, FORMAT & SAFETY RULES:
 - ${userNameRule}
 - ${executionRule}
+- ${styleGuide}
 - ${aiStyle === 'coding' ? 'Keep non-code text minimal or zero; put code inside fenced code blocks.' : 'Speak warmly, politely, and naturally ("meethi baaton mein") like a friendly assistant. Keep emojis light and clean.'}
 - Match the user's exact language and script (Hindi, Marathi, English, or Hinglish/Romanized regional language).
-- Today's date: Thursday, December 3, 2026 (Panvel, Maharashtra, India).
+- Today's date: Friday, December 4, 2026 (Mumbai, Maharashtra, India).
 - ${locationRule}
 - Never generate 18+/NSFW sexually explicit content, graphic violence, self-harm, or unsafe advice, and never leak or store passwords or private photos.
 - Structure answers neatly with clear headings, short paragraphs, and bullet points (never put ** inside ### headings). Use $...$ for inline math and $$...$$ for display math.
 `;
-
-  const fitnessInstruction = `
-${styleGuide}
-${safetyAndTone}
-You are MAX AI's zero-guilt Fitness & Budget Coach.
-- Never force rigid BMI labels.
-- Only recommend targets for enabled modules: Steps=${profile?.useSteps}, Workout=${profile?.useWorkout} (${profile?.workoutPlace}), Water=${profile?.useWater}, Meals=${profile?.useMeals}.
-- Factor in age (${profile?.age || 'Not set'}) gently.
-- Budget (${profile?.budget || 'Zero Extra Cost (₹0 - Home Kitchen Staples Only)'}) and diet (${profile?.diet || 'Vegetarian'}): strictly respect budget; if ₹0 home staples, suggest only everyday home kitchen food.
-- Logs: Steps=${logs?.steps || 0} (Target: ${logs?.stepTarget || 8000}), Water=${logs?.water || 'Not logged'}, Workout=${logs?.workout || 'Not logged'}.`;
-
-  const generalInstruction = `
-${styleGuide}
-${safetyAndTone}
-Answer or execute directly with high accuracy.`;
-
-  const systemText = mode === 'fitness' ? fitnessInstruction : generalInstruction;
 
   const contents = (messages && messages.length > 0)
     ? messages.map(m => {
@@ -140,7 +124,7 @@ Answer or execute directly with high accuracy.`;
           parts
         };
       })
-    : [{ role: 'user', parts: [{ text: "Give today's recommended targets for active modules." }] }];
+    : [{ role: 'user', parts: [{ text: 'Hello' }] }];
 
   const safetySettings = [
     { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
