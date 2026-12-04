@@ -361,7 +361,6 @@
   </style>
 </head>
 <body>
-  <!-- Login / Sign Up Gate First with Email Verification Code -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -422,7 +421,6 @@
     </div>
   </div>
 
-  <!-- Main App -->
   <div id="mainApp" class="app hidden">
     <div class="topbar">
       <div class="top-left">
@@ -519,7 +517,6 @@
       </div>
     </div>
 
-    <!-- Plus Popup Sheet -->
     <div id="plusSheet" class="plus-sheet hidden">
       <button type="button" class="sheet-item" onclick="closePlusSheet(); triggerCreateImagePrompt();">
         <span class="sheet-icon">🎨</span><span>Create AI Image</span>
@@ -538,7 +535,6 @@
       </button>
     </div>
 
-    <!-- Bottom Composer -->
     <div id="bottomDock" class="bottom-dock">
       <div id="chatAttachChips" class="attach-chips"></div>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="onChatFilesSelected(event)" />
@@ -554,7 +550,6 @@
     </div>
   </div>
 
-  <!-- Left Drawer -->
   <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false); closePlusSheet();"></div>
   <aside id="menuDrawer" class="drawer hidden">
     <div class="drawer-head">
@@ -604,24 +599,23 @@
     </div>
   </aside>
 
-  <!-- Wallet, Ads, Referral, Redeem & ₹15 Weekly Pro Modal -->
   <div id="walletModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Wallet, Ads & ₹15 Weekly Pro</h3>
+      <h3 style="margin:0 0 6px;">Ads, Wallet & ₹15 Weekly Pro</h3>
       <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
         1 Coin = ₹0.50 · Free cap: ₹4/day (8 coins) · Pro cap: ₹12/day (24 coins) · No cancel/refund.
       </p>
 
       <div id="rewardGuardBanner"></div>
 
-      <div class="card" style="padding:12px;margin-bottom:10px;">
-        <div style="font-size:13px;font-weight:800;">Wallet Balance: <span id="walletCoinsText">0</span> Coins (<span id="walletRsText">₹0.00</span>)</div>
-        <div id="walletStatsText" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
-      </div>
-
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button id="watchAdBtn" type="button" class="btn-primary" style="flex:1;" onclick="watchAdAction()">Watch Ad (70/30 Split)</button>
         <button type="button" class="btn-secondary" onclick="applyReferralBonusAction()">+1 Referral (Max 10)</button>
+      </div>
+
+      <div class="card" style="padding:12px;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:800;">Wallet Balance: <span id="walletCoinsText">0</span> Coins (<span id="walletRsText">₹0.00</span>)</div>
+        <div id="walletStatsText" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
       </div>
 
       <label class="lbl">Redeem Method (Requires 3–4 Hrs AI Usage)</label>
@@ -643,7 +637,6 @@
     </div>
   </div>
 
-  <!-- Account Modal -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
       <h3 style="margin:0 0 6px;">Account Settings</h3>
@@ -670,7 +663,6 @@
     const REFERRAL_MAX = 10;
     const REFERRAL_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
 
-    // Safe storage wrapper so restricted browser modes never throw or block login
     const memStore = {};
     function readStore(key) {
       try {
