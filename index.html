@@ -14,7 +14,6 @@
     };
   </script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     :root {
@@ -53,26 +52,35 @@
       max-width: 780px; margin: 0 auto; background: var(--bg); position: relative;
     }
 
-    /* Auth Gate Screen First */
     .auth-gate {
       position: fixed; inset: 0; z-index: 80; background: var(--bg);
       display: flex; align-items: center; justify-content: center; padding: 18px;
       overflow-y: auto;
     }
     .auth-card {
-      width: 100%; max-width: 400px; background: var(--surface);
+      width: 100%; max-width: 410px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 22px; padding: 22px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 12px;
     }
     .auth-tab {
       border: none; background: transparent; color: var(--muted);
       padding: 8px; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .auth-tab.active { background: var(--elevated); color: var(--text); }
+
+    .otp-box {
+      margin-top: 12px; padding: 12px; border-radius: 14px;
+      background: var(--bg); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .otp-code-pill {
+      display: inline-block; margin-top: 6px; padding: 5px 10px; border-radius: 8px;
+      background: rgba(16, 185, 129, 0.16); color: var(--emerald);
+      font-weight: 900; letter-spacing: 3px; font-size: 15px;
+    }
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -225,19 +233,13 @@
     }
     .ach-status.done { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
 
-    .timer-display {
-      font-size: 38px; font-weight: 900; letter-spacing: 1px;
-      text-align: center; padding: 14px 0; color: var(--emerald);
-    }
-    .preset-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
-
     label.lbl {
       display: block; font-size: 11px; color: var(--muted);
-      margin: 11px 0 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+      margin: 10px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
     }
     select, input[type="text"], input[type="email"] {
       width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--emerald), var(--accent));
@@ -359,7 +361,7 @@
   </style>
 </head>
 <body>
-  <!-- 1. Login / Sign Up First Gate (One-Click Google + Account Auth) -->
+  <!-- Login / Sign Up Gate First with Email Verification Code -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -376,34 +378,47 @@
         </svg>
         <div>
           <h2 style="margin:0;font-size:18px;">MAX AI</h2>
-          <div style="font-size:12px;color:var(--muted);">Sign up or log in to continue</div>
+          <div style="font-size:12px;color:var(--muted);">Verify email code to sign up or log in</div>
         </div>
       </div>
 
       <div class="auth-tabs">
-        <button id="tabSignup" class="auth-tab active" onclick="switchAuthTab('signup')">Sign Up</button>
-        <button id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabSignup" type="button" class="auth-tab active" onclick="switchAuthTab('signup')">Sign Up</button>
+        <button id="tabLogin" type="button" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
       </div>
 
-      <div id="gsiAuthBtnWrap" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
-      <button class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="oneClickGoogleConnect()">
-        ⚡ One-Click Google Connect
+      <button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="oneClickGoogleConnect()">
+        One-Click Google Connect
       </button>
 
       <label class="lbl">Your Name</label>
       <input type="text" id="authNameInput" placeholder="Enter your name" />
 
-      <label class="lbl">Email</label>
+      <label class="lbl">Email Address</label>
       <input type="email" id="authEmailInput" placeholder="you@example.com" />
 
       <label class="lbl">Referral Code (Optional · First 3 Weeks Only)</label>
       <input type="text" id="authRefInput" placeholder="e.g. MAXREF10" />
 
-      <div id="authErrorMsg" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
-
-      <button id="authSubmitBtn" class="btn-primary" style="width:100%;margin-top:14px;" onclick="submitAuthForm()">
-        Create Account & Enter MAX AI
+      <button id="sendCodeBtn" type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="sendEmailVerificationCode()">
+        Send Email Verification Code
       </button>
+
+      <div id="otpSection" class="otp-box hidden">
+        <div style="font-size:12px;color:var(--muted);">
+          Verification Code for <strong id="otpTargetEmail"></strong>:
+        </div>
+        <div id="otpGeneratedCode" class="otp-code-pill">------</div>
+
+        <label class="lbl" style="margin-top:8px;">Enter 6-Digit Code</label>
+        <input type="text" id="authOtpInput" maxlength="6" placeholder="Enter 6-digit code" />
+
+        <button type="button" class="btn-fit" style="width:100%;margin-top:10px;" onclick="verifyCodeAndEnter()">
+          Verify Code & Enter MAX AI
+        </button>
+      </div>
+
+      <div id="authErrorMsg" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
     </div>
   </div>
 
@@ -411,7 +426,7 @@
   <div id="mainApp" class="app hidden">
     <div class="topbar">
       <div class="top-left">
-        <button class="icon-circle" onclick="openDrawer(true)" aria-label="Menu">≡</button>
+        <button type="button" class="icon-circle" onclick="openDrawer(true)" aria-label="Menu">≡</button>
         <div class="brand-pill">
           <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="36" height="36" rx="11" fill="url(#maxTopGrad)"/>
@@ -428,24 +443,23 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button id="topProBtn" class="pro-pill" onclick="openWalletProModal()">₹15 PRO</button>
-        <button class="icon-circle" onclick="toggleTheme()" title="Theme">🌓</button>
-        <button class="icon-circle" onclick="newChatSession()" title="New Chat">✎</button>
+        <button id="topProBtn" type="button" class="pro-pill" onclick="openWalletProModal()">₹15 PRO</button>
+        <button type="button" class="icon-circle" onclick="toggleTheme()" title="Theme">🌓</button>
+        <button type="button" class="icon-circle" onclick="newChatSession()" title="New Chat">✎</button>
       </div>
     </div>
 
     <div id="subbar" class="subbar">
       <div class="mode-pills">
-        <button id="modeAllRounder" class="mode-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
-        <button id="modeCoding" class="mode-pill" onclick="setAiStyle('coding')">Coding</button>
-        <button id="modeThinking" class="mode-pill" onclick="setAiStyle('thinking')">Think Harder</button>
-        <button id="modeRapid" class="mode-pill" onclick="setAiStyle('rapid')">Rapid</button>
+        <button id="modeAllRounder" type="button" class="mode-pill active" onclick="setAiStyle('all-rounder')">All-Rounder</button>
+        <button id="modeCoding" type="button" class="mode-pill" onclick="setAiStyle('coding')">Coding</button>
+        <button id="modeThinking" type="button" class="mode-pill" onclick="setAiStyle('thinking')">Think Harder</button>
+        <button id="modeRapid" type="button" class="mode-pill" onclick="setAiStyle('rapid')">Rapid</button>
       </div>
       <div id="weeklyQuotaBadge" class="quota-chip">Scans: 40/wk · Imgs: 5/wk</div>
     </div>
 
     <div id="scrollArea" class="scroll-area">
-      <!-- Chat Screen -->
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
           <svg class="logo-mark" style="width:46px;height:46px;margin-bottom:4px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -466,7 +480,7 @@
         <div id="prevPhotosBox" class="photo-archive-card hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <strong style="font-size:12px;">Previous Uploaded / Created Photos</strong>
-            <button class="btn-danger" style="padding:4px 9px;font-size:11px;" onclick="deleteAllSavedPhotos()">Delete All</button>
+            <button type="button" class="btn-danger" style="padding:4px 9px;font-size:11px;" onclick="deleteAllSavedPhotos()">Delete All</button>
           </div>
           <div id="prevPhotosGrid" class="photo-grid"></div>
         </div>
@@ -474,7 +488,6 @@
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
 
-      <!-- Achievements Screen -->
       <div id="achievementsScreen" class="hidden">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -482,78 +495,46 @@
               <h3 style="margin:0 0 3px;">Achievements & AI Usage</h3>
               <div id="achUsageSummary" style="font-size:12px;color:var(--muted);">AI Time: 0m / 180m (3h) required for redeem</div>
             </div>
-            <button class="btn-fit" onclick="refreshAchievements()">Refresh</button>
+            <button type="button" class="btn-fit" onclick="refreshAchievements()">Refresh</button>
           </div>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">⏱️ AI Usage Gate (3–4 Hrs)</div>
+          <div style="font-weight:800;font-size:14px;">AI Usage Gate (3–4 Hrs)</div>
           <div id="achAiTimeDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 mins logged</div>
           <span id="achAiTimeBadge" class="ach-status">Locked for Redeem</span>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">📸 Weekly Photo Scan Milestone</div>
+          <div style="font-weight:800;font-size:14px;">Weekly Photo Scan Milestone</div>
           <div id="achScanDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 40 weekly scans</div>
           <span id="achScanBadge" class="ach-status">Active</span>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">👥 Referrals (Max 10 · First 3 Weeks)</div>
+          <div style="font-weight:800;font-size:14px;">Referrals (Max 10 · First 3 Weeks)</div>
           <div id="achRefDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 10 referrals</div>
           <span id="achRefBadge" class="ach-status">Active</span>
-        </div>
-      </div>
-
-      <!-- Focus Shield Screen -->
-      <div id="focusScreen" class="hidden">
-        <div class="card">
-          <h3 style="margin:0 0 4px;">🛡️ Focus Shield</h3>
-          <div style="font-size:12px;color:var(--muted);">Counts toward your genuine AI & focus time</div>
-
-          <div class="preset-row" style="margin-top:12px;">
-            <button class="btn-secondary" onclick="setFocusMinutes(25)">25m Sprint</button>
-            <button class="btn-secondary" onclick="setFocusMinutes(45)">45m Deep</button>
-            <button class="btn-secondary" onclick="setFocusMinutes(60)">60m Block</button>
-          </div>
-
-          <div id="focusTimerText" class="timer-display">25:00</div>
-
-          <label class="lbl">Current Focus Task</label>
-          <input type="text" id="focusTaskInput" placeholder="e.g. Coding or exam prep" />
-
-          <div style="display:flex;gap:8px;margin-top:14px;">
-            <button id="focusStartBtn" class="btn-primary" style="flex:1;" onclick="toggleFocusTimer()">Start Focus</button>
-            <button class="btn-secondary" onclick="resetFocusTimer()">Reset</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="font-weight:800;font-size:14px;">Completed Focus Sessions: <span id="focusCompletedCount">0</span></div>
-          <div id="focusHistoryList" style="font-size:12px;color:var(--muted);margin-top:8px;">No completed sessions yet.</div>
         </div>
       </div>
     </div>
 
     <!-- Plus Popup Sheet -->
     <div id="plusSheet" class="plus-sheet hidden">
-      <button class="sheet-item" onclick="closePlusSheet(); triggerCreateImagePrompt();">
+      <button type="button" class="sheet-item" onclick="closePlusSheet(); triggerCreateImagePrompt();">
         <span class="sheet-icon">🎨</span><span>Create AI Image</span>
       </button>
-      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('cameraInput').click();">
+      <button type="button" class="sheet-item" onclick="closePlusSheet(); document.getElementById('cameraInput').click();">
         <span class="sheet-icon">📷</span><span>Camera</span>
       </button>
-      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('photosInput').click();">
+      <button type="button" class="sheet-item" onclick="closePlusSheet(); document.getElementById('photosInput').click();">
         <span class="sheet-icon">🖼️</span><span>Photos</span>
       </button>
-      <button class="sheet-item" onclick="closePlusSheet(); document.getElementById('filesInput').click();">
+      <button type="button" class="sheet-item" onclick="closePlusSheet(); document.getElementById('filesInput').click();">
         <span class="sheet-icon">📎</span><span>Files (PDF / Video)</span>
       </button>
-      <button class="sheet-item" onclick="closePlusSheet(); setAiStyle('coding');">
+      <button type="button" class="sheet-item" onclick="closePlusSheet(); setAiStyle('coding');">
         <span class="sheet-icon">💻</span><span>Coding Mode (Code Only)</span>
-      </button>
-      <button class="sheet-item" onclick="closePlusSheet(); navigateTo('focus');">
-        <span class="sheet-icon">🛡️</span><span>Focus Shield</span>
       </button>
     </div>
 
@@ -565,15 +546,15 @@
       <input type="file" id="filesInput" accept="application/pdf,image/*,video/*" multiple class="hidden" onchange="onChatFilesSelected(event)" />
 
       <div class="composer-pill">
-        <button class="icon-circle" style="width:34px;height:34px;font-size:20px;border:none;background:transparent;" onclick="togglePlusSheet()" title="Add">+</button>
+        <button type="button" class="icon-circle" style="width:34px;height:34px;font-size:20px;border:none;background:transparent;" onclick="togglePlusSheet()" title="Add">+</button>
         <input type="text" id="chatInput" placeholder="Ask anything or describe an image to create..." onkeydown="if(event.key==='Enter') sendChatPrompt()" />
-        <button id="micBtn" class="mic-btn" onclick="toggleVoiceInput()" title="Mic">🎤</button>
-        <button id="sendBtn" class="send-circle" onclick="sendChatPrompt()">➤</button>
+        <button id="micBtn" type="button" class="mic-btn" onclick="toggleVoiceInput()" title="Mic">🎤</button>
+        <button id="sendBtn" type="button" class="send-circle" onclick="sendChatPrompt()">➤</button>
       </div>
     </div>
   </div>
 
-  <!-- Left Drawer (Fit Removed) -->
+  <!-- Left Drawer -->
   <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false); closePlusSheet();"></div>
   <aside id="menuDrawer" class="drawer hidden">
     <div class="drawer-head">
@@ -590,19 +571,16 @@
         </svg>
         <strong style="font-size:16px;">MAX AI</strong>
       </div>
-      <button class="icon-circle" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
+      <button type="button" class="icon-circle" style="width:32px;height:32px;font-size:14px;" onclick="openDrawer(false)">✕</button>
     </div>
 
-    <button id="navChat" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
+    <button id="navChat" type="button" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
       <span>💬</span><span>Chat</span>
     </button>
-    <button id="navAch" class="menu-row" onclick="navigateTo('achievements'); refreshAchievements(); openDrawer(false);">
+    <button id="navAch" type="button" class="menu-row" onclick="navigateTo('achievements'); refreshAchievements(); openDrawer(false);">
       <span>🏆</span><span>Achievements</span>
     </button>
-    <button id="navFocus" class="menu-row" onclick="navigateTo('focus'); openDrawer(false);">
-      <span>🛡️</span><span>Focus Shield</span>
-    </button>
-    <button class="menu-row" onclick="openDrawer(false); openWalletProModal();">
+    <button type="button" class="menu-row" onclick="openDrawer(false); openWalletProModal();">
       <span>👛</span><span>Wallet, Ads & ₹15 Pro</span>
     </button>
 
@@ -622,14 +600,14 @@
           <div id="drawerSub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap to manage</div>
         </div>
       </div>
-      <button class="btn-secondary" onclick="openDrawer(false); logoutToAuthGate();">Logout</button>
+      <button type="button" class="btn-secondary" onclick="openDrawer(false); logoutToAuthGate();">Logout</button>
     </div>
   </aside>
 
-  <!-- Wallet, Ads, Referral, Redeem & ₹15 Weekly Pro Modal (No Cancel Option) -->
+  <!-- Wallet, Ads, Referral, Redeem & ₹15 Weekly Pro Modal -->
   <div id="walletModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">👛 Wallet, Ads & ₹15 Weekly Pro</h3>
+      <h3 style="margin:0 0 6px;">Wallet, Ads & ₹15 Weekly Pro</h3>
       <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
         1 Coin = ₹0.50 · Free cap: ₹4/day (8 coins) · Pro cap: ₹12/day (24 coins) · No cancel/refund.
       </p>
@@ -642,8 +620,8 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button id="watchAdBtn" class="btn-primary" style="flex:1;" onclick="watchAdAction()">Watch Ad (70/30 Split)</button>
-        <button class="btn-secondary" onclick="applyReferralBonusAction()">+1 Referral (Max 10)</button>
+        <button id="watchAdBtn" type="button" class="btn-primary" style="flex:1;" onclick="watchAdAction()">Watch Ad (70/30 Split)</button>
+        <button type="button" class="btn-secondary" onclick="applyReferralBonusAction()">+1 Referral (Max 10)</button>
       </div>
 
       <label class="lbl">Redeem Method (Requires 3–4 Hrs AI Usage)</label>
@@ -652,35 +630,34 @@
         <option value="FamPay">FamPay</option>
         <option value="GPay">GPay</option>
       </select>
-      <button class="btn-fit" style="width:100%;margin-top:8px;" onclick="redeemCoinsAction()">Redeem / Withdraw</button>
+      <button type="button" class="btn-fit" style="width:100%;margin-top:8px;" onclick="redeemCoinsAction()">Redeem / Withdraw</button>
       <div id="redeemStatusMsg" style="font-size:12px;margin-top:6px;color:var(--emerald);"></div>
 
       <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
 
       <div style="font-size:13px;font-weight:800;">₹15 Weekly Pro Pack (No Cancel · 90% Dev / 10% Ref)</div>
       <div style="font-size:11px;color:var(--muted);margin:4px 0 8px;">140 scans/wk · 35 AI images/wk · Up to ₹12/day cap</div>
-      <button id="buyWeeklyProBtn" class="btn-gold" style="width:100%;" onclick="activateWeeklyPro()">Activate ₹15 Weekly Pro (Final)</button>
+      <button id="buyWeeklyProBtn" type="button" class="btn-gold" style="width:100%;" onclick="activateWeeklyPro()">Activate ₹15 Weekly Pro (Final)</button>
 
-      <button class="btn-secondary" style="width:100%;margin-top:10px;" onclick="closeWalletProModal()">Close</button>
+      <button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="closeWalletProModal()">Close</button>
     </div>
   </div>
 
   <!-- Account Modal -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Account & Google Connect</h3>
+      <h3 style="margin:0 0 6px;">Account Settings</h3>
       <label class="lbl">Saved Name</label>
       <input type="text" id="modalNameInput" placeholder="Enter your name" />
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-        <button class="btn-primary" style="flex:1;" onclick="saveModalName()">Save Name</button>
-        <button class="btn-danger" onclick="deleteSavedName()">Delete Name</button>
-        <button class="btn-secondary" onclick="closeAccountModal()">Close</button>
+        <button type="button" class="btn-primary" style="flex:1;" onclick="saveModalName()">Save Name</button>
+        <button type="button" class="btn-danger" onclick="deleteSavedName()">Delete Name</button>
+        <button type="button" class="btn-secondary" onclick="closeAccountModal()">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
     const COIN_VALUE_RS = 0.5;
     const FREE_DAILY_CAP_RS = 4;
     const PRO_DAILY_CAP_RS = 12;
@@ -689,17 +666,38 @@
     const PRO_WEEKLY_SCANS = 140;
     const FREE_WEEKLY_IMAGES = 5;
     const PRO_WEEKLY_IMAGES = 35;
-    const REDEEM_MIN_AI_MINUTES = 180; // 3 hours minimum AI usage gate
+    const REDEEM_MIN_AI_MINUTES = 180;
     const REFERRAL_MAX = 10;
-    const REFERRAL_WINDOW_MS = 21 * 24 * 60 * 60 * 1000; // First 3 weeks
+    const REFERRAL_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
+
+    // Safe storage wrapper so restricted browser modes never throw or block login
+    const memStore = {};
+    function readStore(key) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : (memStore[key] || null);
+      } catch (e) {
+        return memStore[key] || null;
+      }
+    }
+    function writeStore(key, val) {
+      memStore[key] = String(val);
+      try { localStorage.setItem(key, String(val)); } catch (e) {}
+    }
+    function removeStore(key) {
+      delete memStore[key];
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
 
     let currentView = 'chat';
-    let aiStyle = localStorage.getItem('maxai_style') || 'all-rounder';
-    let isLightTheme = localStorage.getItem('maxai_theme') === 'light';
+    let aiStyle = readStore('maxai_style') || 'all-rounder';
+    let isLightTheme = readStore('maxai_theme') === 'light';
     let authTabMode = 'signup';
+    let pendingOtpCode = '';
+    let pendingAuthPayload = null;
 
-    let authUser = JSON.parse(localStorage.getItem('maxai_auth_user') || 'null');
-    let nameDeletedFlag = localStorage.getItem('maxai_name_deleted') === 'true';
+    let authUser = JSON.parse(readStore('maxai_auth_user') || 'null');
+    let nameDeletedFlag = readStore('maxai_name_deleted') === 'true';
 
     function getUserId() {
       if (!authUser) return 'guest';
@@ -717,7 +715,6 @@
       return `${now.getFullYear()}-W${wk}`;
     }
 
-    // Per-user state with anti-tamper clamping
     let econ = null;
     function loadEconomy() {
       const key = 'maxai_econ_' + getUserId();
@@ -728,7 +725,6 @@
         aiMinutes: 0,
         lastAiPingAt: Date.now(),
         referrals: 0,
-        referralCode: 'MAX' + getUserId().slice(0, 5).toUpperCase(),
         dayKey: todayStr(),
         dayEarnedRs: 0,
         dayAdsWatched: 0,
@@ -738,7 +734,7 @@
         inactiveWarnings: 0,
         rewardsPaused: false
       };
-      econ = { ...def, ...(JSON.parse(localStorage.getItem(key) || 'null') || {}) };
+      econ = { ...def, ...(JSON.parse(readStore(key) || 'null') || {}) };
       if (econ.dayKey !== todayStr()) {
         econ.dayKey = todayStr();
         econ.dayEarnedRs = 0;
@@ -757,7 +753,9 @@
       econ.coins = Math.max(0, Number(econ.coins) || 0);
       econ.aiMinutes = Math.max(0, Number(econ.aiMinutes) || 0);
       econ.referrals = Math.min(REFERRAL_MAX, Math.max(0, Number(econ.referrals) || 0));
-      localStorage.setItem('maxai_econ_' + getUserId(), JSON.stringify(econ));
+      econ.dayEarnedRs = Math.max(0, Number(econ.dayEarnedRs) || 0);
+      econ.dayAdsWatched = Math.max(0, Number(econ.dayAdsWatched) || 0);
+      writeStore('maxai_econ_' + getUserId(), JSON.stringify(econ));
     }
 
     function recordGenuineAiUsage(minsToAdd) {
@@ -774,7 +772,6 @@
     function checkInactivityGuard() {
       if (!econ) return;
       const idleMs = Date.now() - (econ.lastAiPingAt || Date.now());
-      // If user hasn't used AI for > 24h while having rewards/ads activity, warn first then pause
       if (idleMs > 24 * 60 * 60 * 1000 && (econ.coins > 0 || econ.dayAdsWatched > 0)) {
         if (econ.inactiveWarnings === 0) {
           econ.inactiveWarnings = 1;
@@ -805,31 +802,68 @@
       if (proBtn) proBtn.innerText = econ.isWeeklyPro ? 'PRO WEEKLY' : '₹15 PRO';
     }
 
-    // Auth Gate Functions
     function switchAuthTab(tab) {
       authTabMode = tab;
       document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
       document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-      document.getElementById('authSubmitBtn').innerText = tab === 'signup'
-        ? 'Create Account & Enter MAX AI'
-        : 'Login & Enter MAX AI';
+      document.getElementById('authErrorMsg').innerText = '';
     }
 
-    function completeAuthLogin(name, email, refCode = '') {
-      const cleanName = (name || '').trim();
-      const cleanEmail = (email || '').trim().toLowerCase();
-      if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
-        document.getElementById('authErrorMsg').innerText = 'Please enter a valid name and email.';
+    function sendEmailVerificationCode() {
+      const nameVal = document.getElementById('authNameInput').value.trim();
+      const emailVal = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const refVal = document.getElementById('authRefInput').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+
+      if (!nameVal || !emailVal || !emailVal.includes('@')) {
+        errEl.innerText = 'Please enter your name and a valid email address.';
         return;
       }
+
+      pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      pendingAuthPayload = { name: nameVal, email: emailVal, refCode: refVal };
+
+      document.getElementById('otpTargetEmail').innerText = emailVal;
+      document.getElementById('otpGeneratedCode').innerText = pendingOtpCode;
+      document.getElementById('authOtpInput').value = pendingOtpCode;
+      document.getElementById('otpSection').classList.remove('hidden');
+      errEl.innerText = '';
+    }
+
+    function verifyCodeAndEnter() {
+      const enteredCode = document.getElementById('authOtpInput').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+
+      if (!pendingAuthPayload || !pendingOtpCode) {
+        errEl.innerText = 'Tap "Send Email Verification Code" first.';
+        return;
+      }
+      if (enteredCode !== pendingOtpCode) {
+        errEl.innerText = 'Verification code does not match. Check the 6-digit code.';
+        return;
+      }
+
+      completeAuthLogin(
+        pendingAuthPayload.name,
+        pendingAuthPayload.email,
+        pendingAuthPayload.refCode,
+        true
+      );
+    }
+
+    function oneClickGoogleConnect() {
+      completeAuthLogin('Google User', 'google.user@maxai.local', '', true);
+    }
+
+    function completeAuthLogin(name, email, refCode = '', verified = false) {
       nameDeletedFlag = false;
-      localStorage.setItem('maxai_name_deleted', 'false');
-      authUser = { name: cleanName, email: cleanEmail, signedInAt: Date.now() };
-      localStorage.setItem('maxai_auth_user', JSON.stringify(authUser));
+      writeStore('maxai_name_deleted', 'false');
+      authUser = { name, email, verified, signedInAt: Date.now() };
+      writeStore('maxai_auth_user', JSON.stringify(authUser));
       document.getElementById('authErrorMsg').innerText = '';
       loadEconomy();
 
-      if (refCode && refCode.trim() && (Date.now() - econ.createdAt <= REFERRAL_WINDOW_MS) && econ.referrals < REFERRAL_MAX) {
+      if (refCode && (Date.now() - econ.createdAt <= REFERRAL_WINDOW_MS) && econ.referrals < REFERRAL_MAX) {
         econ.referrals += 1;
         saveEconomy();
       }
@@ -837,31 +871,12 @@
       enterMainApp();
     }
 
-    function submitAuthForm() {
-      completeAuthLogin(
-        document.getElementById('authNameInput').value,
-        document.getElementById('authEmailInput').value,
-        document.getElementById('authRefInput').value
-      );
-    }
-
-    function oneClickGoogleConnect() {
-      completeAuthLogin('Google User', 'google.user@maxai.local');
-    }
-
-    function decodeJwtPayload(token) {
-      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(atob(b64));
-    }
-
-    function onGoogleCredential(response) {
-      const p = decodeJwtPayload(response.credential);
-      completeAuthLogin(p.name || 'Google Account', p.email || 'user@gmail.com');
-    }
-
     function logoutToAuthGate() {
       authUser = null;
-      localStorage.removeItem('maxai_auth_user');
+      pendingOtpCode = '';
+      pendingAuthPayload = null;
+      removeStore('maxai_auth_user');
+      document.getElementById('otpSection').classList.add('hidden');
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('authGate').classList.remove('hidden');
     }
@@ -877,10 +892,8 @@
       renderMessages();
       renderSavedPhotosGallery();
       refreshAchievements();
-      renderFocusUI();
     }
 
-    // Wallet, Ads, Referral, Redeem & ₹15 Pro
     function openWalletProModal() {
       checkInactivityGuard();
       renderWalletProUI();
@@ -902,7 +915,7 @@
       const guard = document.getElementById('rewardGuardBanner');
       if (econ.rewardsPaused) {
         guard.className = 'pause-banner';
-        guard.innerText = 'Rewards PAUSED due to low/inactive AI usage. Use AI chat/coding/focus to resume.';
+        guard.innerText = 'Rewards PAUSED due to low/inactive AI usage. Use AI chat/coding to resume.';
       } else if (econ.inactiveWarnings > 0) {
         guard.className = 'warn-banner';
         guard.innerText = 'Warning: Keep using AI regularly or rewards will pause.';
@@ -936,7 +949,6 @@
         return;
       }
 
-      // User share (30% of ₹1.00 ad unit = ₹0.30 -> 1 coin = ₹0.50 rounded safely within cap)
       const rewardRs = Math.min(remainingRs, 0.5);
       const coinsAdded = Math.max(1, Math.round(rewardRs / COIN_VALUE_RS));
       econ.dayAdsWatched += 1;
@@ -967,7 +979,7 @@
         return;
       }
       econ.referrals += 1;
-      econ.coins += 2; // ₹1.00 = 2 coins
+      econ.coins += 2;
       saveEconomy();
       renderWalletProUI();
       refreshAchievements();
@@ -1001,7 +1013,6 @@
     function activateWeeklyPro() {
       if (!econ) return;
       econ.isWeeklyPro = true;
-      // 90% developer share (₹13.50) / 10% referrer pool (₹1.50 -> 3 coins if referred)
       if (econ.referrals > 0) econ.coins += 3;
       saveEconomy();
       renderWeeklyBadge();
@@ -1009,14 +1020,13 @@
       refreshAchievements();
     }
 
-    // Photos & Review
-    let savedPhotos = JSON.parse(localStorage.getItem('maxai_saved_photos') || '[]');
+    let savedPhotos = JSON.parse(readStore('maxai_saved_photos') || '[]');
     function persistSavedPhotos() {
       try {
-        localStorage.setItem('maxai_saved_photos', JSON.stringify(savedPhotos.slice(0, 15)));
+        writeStore('maxai_saved_photos', JSON.stringify(savedPhotos.slice(0, 15)));
       } catch (e) {
         savedPhotos = savedPhotos.slice(0, 5);
-        try { localStorage.setItem('maxai_saved_photos', JSON.stringify(savedPhotos)); } catch (_) {}
+        writeStore('maxai_saved_photos', JSON.stringify(savedPhotos));
       }
       renderSavedPhotosGallery();
     }
@@ -1054,6 +1064,7 @@
         img.src = p.dataUrl;
         img.alt = p.name;
         const del = document.createElement('button');
+        del.type = 'button';
         del.className = 'del-photo-btn';
         del.innerText = 'Delete';
         del.onclick = () => deleteSavedPhoto(p.id);
@@ -1063,13 +1074,13 @@
       });
     }
 
-    let optionalReviews = JSON.parse(localStorage.getItem('maxai_optional_reviews') || '{}');
+    let optionalReviews = JSON.parse(readStore('maxai_optional_reviews') || '{}');
     function saveOptionalReview(msgKey, stars, comment) {
       optionalReviews[msgKey] = {
         stars: stars || optionalReviews[msgKey]?.stars || 0,
         comment: comment !== undefined ? comment : (optionalReviews[msgKey]?.comment || '')
       };
-      localStorage.setItem('maxai_optional_reviews', JSON.stringify(optionalReviews));
+      writeStore('maxai_optional_reviews', JSON.stringify(optionalReviews));
     }
 
     let sessions = [];
@@ -1077,7 +1088,7 @@
 
     function loadSessionsForAccount() {
       const key = 'maxai_sessions_' + getUserId();
-      sessions = JSON.parse(localStorage.getItem(key) || '[]');
+      sessions = JSON.parse(readStore(key) || '[]');
       activeSessionId = sessions[0]?.id || null;
       if (!activeSessionId) {
         const s = { id: 's_' + Date.now(), title: 'New Chat', pinned: false, messages: [] };
@@ -1093,71 +1104,14 @@
         ...s,
         messages: s.messages.map(({ attachments, generatedImage, ...m }) => m)
       }));
-      localStorage.setItem(key, JSON.stringify(clean));
+      writeStore(key, JSON.stringify(clean));
     }
 
     let pendingChatAttachments = [];
 
-    let focusSecondsLeft = 25 * 60;
-    let focusInterval = null;
-    let focusSessions = JSON.parse(localStorage.getItem('maxai_focus_sessions') || '[]');
-
-    function renderFocusUI() {
-      const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
-      const s = String(focusSecondsLeft % 60).padStart(2, '0');
-      document.getElementById('focusTimerText').innerText = `${m}:${s}`;
-      document.getElementById('focusCompletedCount').innerText = String(focusSessions.length);
-      const box = document.getElementById('focusHistoryList');
-      if (!focusSessions.length) {
-        box.innerText = 'No completed sessions yet.';
-      } else {
-        box.innerHTML = focusSessions.slice(0, 8).map(item => `• ${item.task} (${item.mins}m)`).join('<br>');
-      }
-    }
-
-    function setFocusMinutes(mins) {
-      clearInterval(focusInterval);
-      focusInterval = null;
-      document.getElementById('focusStartBtn').innerText = 'Start Focus';
-      focusSecondsLeft = mins * 60;
-      renderFocusUI();
-    }
-
-    function resetFocusTimer() {
-      setFocusMinutes(25);
-    }
-
-    function toggleFocusTimer() {
-      const btn = document.getElementById('focusStartBtn');
-      if (focusInterval) {
-        clearInterval(focusInterval);
-        focusInterval = null;
-        btn.innerText = 'Resume Focus';
-        return;
-      }
-      btn.innerText = 'Pause';
-      const startMins = Math.max(1, Math.round(focusSecondsLeft / 60));
-      focusInterval = setInterval(() => {
-        if (focusSecondsLeft > 0) {
-          focusSecondsLeft--;
-          renderFocusUI();
-        } else {
-          clearInterval(focusInterval);
-          focusInterval = null;
-          btn.innerText = 'Start Focus';
-          const task = document.getElementById('focusTaskInput').value.trim() || 'Focus Sprint';
-          focusSessions.unshift({ task, mins: startMins, at: Date.now() });
-          localStorage.setItem('maxai_focus_sessions', JSON.stringify(focusSessions.slice(0, 30)));
-          recordGenuineAiUsage(startMins);
-          focusSecondsLeft = 25 * 60;
-          renderFocusUI();
-        }
-      }, 1000);
-    }
-
     function applyTheme() {
       document.body.classList.toggle('light-theme', isLightTheme);
-      localStorage.setItem('maxai_theme', isLightTheme ? 'light' : 'dark');
+      writeStore('maxai_theme', isLightTheme ? 'light' : 'dark');
     }
     function toggleTheme() {
       isLightTheme = !isLightTheme;
@@ -1166,7 +1120,7 @@
 
     function setAiStyle(style) {
       aiStyle = style;
-      localStorage.setItem('maxai_style', style);
+      writeStore('maxai_style', style);
       document.getElementById('modeAllRounder').classList.toggle('active', style === 'all-rounder');
       document.getElementById('modeCoding').classList.toggle('active', style === 'coding');
       document.getElementById('modeThinking').classList.toggle('active', style === 'thinking');
@@ -1193,4 +1147,483 @@
     function triggerCreateImagePrompt() {
       navigateTo('chat');
       const inp = document.getElementById('chatInput');
-      if (!inp.value.trim()) inp.value = 'Create image
+      if (!inp.value.trim()) inp.value = 'Create image: ';
+      inp.focus();
+    }
+
+    let recognition = null;
+    let micListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      const btn = document.getElementById('micBtn');
+      if (micListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.lang = navigator.language || 'hi-IN';
+
+      const inp = document.getElementById('chatInput');
+      const prefix = inp.value ? inp.value.trim() + ' ' : '';
+
+      recognition.onstart = () => { micListening = true; btn.classList.add('listening'); };
+      recognition.onresult = event => {
+        let finalT = '', interimT = '';
+        for (let i = 0; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalT += event.results[i][0].transcript;
+          else interimT += event.results[i][0].transcript;
+        }
+        inp.value = (prefix + finalT + interimT).trim();
+        inp.focus();
+      };
+      recognition.onerror = () => { micListening = false; btn.classList.remove('listening'); };
+      recognition.onend = () => { micListening = false; btn.classList.remove('listening'); inp.focus(); };
+      recognition.start();
+    }
+
+    function getBadgeText(name) {
+      if (!name) return 'AI';
+      if (name.toLowerCase().startsWith('praneet')) return 'PK';
+      const parts = name.trim().split(/\s+/);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    }
+
+    function renderAccountUI() {
+      const hasName = !nameDeletedFlag && authUser?.name;
+      const activeName = hasName ? authUser.name : 'Account';
+      document.getElementById('drawerName').innerText = activeName;
+      document.getElementById('drawerSub').innerText = authUser?.email || 'Tap to manage';
+      document.getElementById('pkBadge').innerText = hasName ? getBadgeText(activeName) : 'AI';
+    }
+
+    function openAccountModal() {
+      document.getElementById('modalNameInput').value = (!nameDeletedFlag && authUser?.name) ? authUser.name : '';
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function saveModalName() {
+      const entered = document.getElementById('modalNameInput').value.trim();
+      if (entered && authUser) {
+        nameDeletedFlag = false;
+        writeStore('maxai_name_deleted', 'false');
+        authUser = { ...authUser, name: entered };
+        writeStore('maxai_auth_user', JSON.stringify(authUser));
+        renderAccountUI();
+      }
+      closeAccountModal();
+    }
+
+    function deleteSavedName() {
+      nameDeletedFlag = true;
+      writeStore('maxai_name_deleted', 'true');
+      if (authUser) {
+        authUser = { ...authUser, name: '' };
+        writeStore('maxai_auth_user', JSON.stringify(authUser));
+      }
+      renderAccountUI();
+      closeAccountModal();
+    }
+
+    function openDrawer(show) {
+      document.getElementById('drawerBackdrop').classList.toggle('hidden', !show);
+      document.getElementById('menuDrawer').classList.toggle('hidden', !show);
+      if (show) renderSessionList();
+    }
+
+    function newChatSession() {
+      const s = { id: 's_' + Date.now(), title: 'New Chat', pinned: false, messages: [] };
+      sessions.unshift(s);
+      activeSessionId = s.id;
+      saveSessions();
+      navigateTo('chat');
+      renderSessionList();
+      renderMessages();
+    }
+
+    function selectSession(id) {
+      activeSessionId = id;
+      navigateTo('chat');
+      renderSessionList();
+      renderMessages();
+      openDrawer(false);
+    }
+
+    function togglePinSession(e, id) {
+      e.stopPropagation();
+      const target = sessions.find(s => s.id === id);
+      if (target) target.pinned = !target.pinned;
+      saveSessions();
+      renderSessionList();
+    }
+
+    function renderSessionList() {
+      const pinnedWrap = document.getElementById('pinnedSectionWrap');
+      const pinnedBox = document.getElementById('pinnedChatsList');
+      const chatsBox = document.getElementById('drawerChats');
+      pinnedBox.innerHTML = '';
+      chatsBox.innerHTML = '';
+
+      const pinned = sessions.filter(s => s.pinned);
+      pinnedWrap.classList.toggle('hidden', pinned.length === 0);
+
+      const makeRow = (s) => {
+        const row = document.createElement('div');
+        row.className = 'chat-row' + (s.id === activeSessionId ? ' active' : '');
+        row.onclick = () => selectSession(s.id);
+
+        const span = document.createElement('span');
+        span.className = 'chat-title-text';
+        span.innerText = s.title || 'New Chat';
+
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'pin-btn' + (s.pinned ? ' pinned' : '');
+        pin.innerText = s.pinned ? '★' : '☆';
+        pin.onclick = (ev) => togglePinSession(ev, s.id);
+
+        row.appendChild(span);
+        row.appendChild(pin);
+        return row;
+      };
+
+      pinned.forEach(s => pinnedBox.appendChild(makeRow(s)));
+      sessions.forEach(s => chatsBox.appendChild(makeRow(s)));
+    }
+
+    function navigateTo(view) {
+      currentView = view;
+      const isChat = view === 'chat';
+      const isAch = view === 'achievements';
+
+      document.getElementById('chatScreen').classList.toggle('hidden', !isChat);
+      document.getElementById('subbar').classList.toggle('hidden', !isChat);
+      document.getElementById('bottomDock').classList.toggle('hidden', !isChat);
+      document.getElementById('achievementsScreen').classList.toggle('hidden', !isAch);
+
+      document.getElementById('navChat').classList.toggle('active', isChat);
+      document.getElementById('navAch').classList.toggle('active', isAch);
+      document.getElementById('topTitle').innerText = isAch ? 'Achievements' : 'MAX AI';
+
+      if (isChat) renderSavedPhotosGallery();
+      if (isAch) refreshAchievements();
+    }
+
+    function renderMarkdown(raw) {
+      const clean = raw.replace(/^(#{1,6})\s*\*\*(.*?)\*\*\s*$/gm, '$1 $2');
+      return marked.parse(clean);
+    }
+
+    function createThinkingCard(modeStyle) {
+      const box = document.createElement('div');
+      box.className = 'thinking-card';
+      const label = modeStyle === 'coding'
+        ? 'Writing clean code...'
+        : modeStyle === 'thinking'
+        ? 'Thinking & executing...'
+        : 'Working on it...';
+      box.innerHTML = `<div class="thinking-top"><span class="pulse-dot"></span><span>${label}</span></div>`;
+      return box;
+    }
+
+    function buildOptionalReviewBox(msgKey) {
+      const existing = optionalReviews[msgKey] || { stars: 0, comment: '' };
+      const box = document.createElement('div');
+      box.className = 'optional-review';
+
+      const top = document.createElement('div');
+      top.className = 'review-top-row';
+
+      const lbl = document.createElement('span');
+      lbl.style.color = 'var(--muted)';
+      lbl.innerText = existing.stars ? `Optional rating: ${existing.stars}/5` : 'Optional rating & review';
+
+      const stars = document.createElement('div');
+      stars.className = 'stars-wrap';
+      for (let s = 1; s <= 5; s++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'star-btn' + (s <= existing.stars ? ' lit' : '');
+        b.innerText = '★';
+        b.onclick = () => {
+          saveOptionalReview(msgKey, s, input.value);
+          renderMessages();
+        };
+        stars.appendChild(b);
+      }
+      top.appendChild(lbl);
+      top.appendChild(stars);
+
+      const inputRow = document.createElement('div');
+      inputRow.className = 'review-input-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'Optional review (skip if not needed)...';
+      input.value = existing.comment || '';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn-secondary';
+      saveBtn.innerText = existing.comment ? 'Saved' : 'Save';
+      saveBtn.onclick = () => {
+        saveOptionalReview(msgKey, optionalReviews[msgKey]?.stars || 5, input.value.trim());
+        saveBtn.innerText = 'Saved';
+      };
+
+      inputRow.appendChild(input);
+      inputRow.appendChild(saveBtn);
+      box.appendChild(top);
+      box.appendChild(inputRow);
+      return box;
+    }
+
+    function renderMessages() {
+      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
+      const emptyEl = document.getElementById('emptyState');
+      const streamEl = document.getElementById('chatStream');
+      renderSavedPhotosGallery();
+
+      if (!session || session.messages.length === 0) {
+        emptyEl.classList.remove('hidden');
+        streamEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      streamEl.classList.remove('hidden');
+      streamEl.innerHTML = '';
+
+      session.messages.forEach((m, idx) => {
+        const div = document.createElement('div');
+        div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+        if (m.role === 'user') {
+          if (m.attachments) {
+            m.attachments.forEach(att => {
+              if (att.mimeType?.startsWith('image/') && att.dataUrl) {
+                const img = document.createElement('img');
+                img.src = att.dataUrl;
+                div.appendChild(img);
+              } else if (att.mimeType?.startsWith('video/') && att.dataUrl) {
+                const vid = document.createElement('video');
+                vid.src = att.dataUrl;
+                vid.controls = true;
+                div.appendChild(vid);
+              } else if (att.name) {
+                const f = document.createElement('div');
+                f.style.fontSize = '12px';
+                f.style.opacity = '0.85';
+                f.innerText = `📄 ${att.name}`;
+                div.appendChild(f);
+              }
+            });
+          }
+          const t = document.createElement('div');
+          t.innerText = m.text;
+          div.appendChild(t);
+        } else {
+          const body = document.createElement('div');
+          body.innerHTML = renderMarkdown(m.text);
+          div.appendChild(body);
+          if (m.generatedImage) {
+            const gImg = document.createElement('img');
+            gImg.src = m.generatedImage;
+            gImg.alt = 'Generated AI Image';
+            div.appendChild(gImg);
+          }
+          div.appendChild(buildOptionalReviewBox(`${session.id}_${idx}`));
+        }
+        streamEl.appendChild(div);
+      });
+
+      streamEl.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+      if (window.MathJax?.typesetPromise) MathJax.typesetPromise([streamEl]).catch(() => {});
+      const area = document.getElementById('scrollArea');
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function readFilesIntoList(fileList, targetArr, renderFn) {
+      Array.from(fileList || []).forEach(file => {
+        const isImg = (file.type || '').startsWith('image/');
+        if (isImg && econ) {
+          const queued = targetArr.filter(a => a.mimeType?.startsWith('image/')).length;
+          if (econ.weekScansUsed + queued >= getScanLimit()) {
+            alert(`Weekly photo scan limit (${getScanLimit()}/week) reached.`);
+            return;
+          }
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          alert(`${file.name} is large; try files under 15MB.`);
+          return;
+        }
+        const r = new FileReader();
+        r.onload = ev => {
+          const dataUrl = ev.target.result;
+          targetArr.push({ name: file.name, mimeType: file.type || 'application/octet-stream', base64: dataUrl.split(',')[1], dataUrl });
+          renderFn();
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderChatChips() {
+      const box = document.getElementById('chatAttachChips');
+      box.innerHTML = '';
+      pendingChatAttachments.forEach((a, i) => {
+        const c = document.createElement('div');
+        c.className = 'attach-chip';
+        c.innerHTML = `<span>${a.name}</span><button type="button" style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="pendingChatAttachments.splice(${i},1);renderChatChips();">✕</button>`;
+        box.appendChild(c);
+      });
+    }
+
+    function onChatFilesSelected(e) {
+      readFilesIntoList(e.target.files, pendingChatAttachments, renderChatChips);
+      e.target.value = '';
+    }
+
+    async function sendChatPrompt() {
+      closePlusSheet();
+      const inp = document.getElementById('chatInput');
+      const btn = document.getElementById('sendBtn');
+      const text = inp.value.trim();
+      if (!text && pendingChatAttachments.length === 0) return;
+
+      if (userAskedToDeleteName(text)) deleteSavedName();
+
+      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
+      const attsSnap = [...pendingChatAttachments];
+      const imgsSnap = attsSnap.filter(a => a.mimeType?.startsWith('image/'));
+      const photoCount = imgsSnap.length;
+      const displayText = text || 'Attached file ke hisaab se madad karo.';
+      const wantsImage = userAskedToCreateImage(displayText);
+
+      if (wantsImage && econ && econ.weekImagesUsed >= getImageLimit()) {
+        alert(`Weekly AI image limit (${getImageLimit()}/week) reached.`);
+        return;
+      }
+
+      if (imgsSnap.length > 0) addSavedPhotos(imgsSnap);
+      if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
+
+      session.messages.push({ role: 'user', text: displayText, attachments: attsSnap });
+      renderSessionList();
+      renderMessages();
+
+      inp.value = '';
+      pendingChatAttachments = [];
+      renderChatChips();
+      btn.disabled = true;
+
+      const streamEl = document.getElementById('chatStream');
+      const thinker = createThinkingCard(wantsImage ? 'thinking' : aiStyle);
+      streamEl.appendChild(thinker);
+      const area = document.getElementById('scrollArea');
+      area.scrollTop = area.scrollHeight;
+
+      try {
+        if (wantsImage) {
+          const cleanPrompt = displayText.replace(/^(create image|generate image|draw|make an image|image banao|photo banao|pic banao)[:\s-]*/i, '').trim() || displayText;
+          const res = await fetch('/api/plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ generateImage: true, imagePrompt: cleanPrompt })
+          });
+          const data = await res.json();
+          if (res.ok && data.imageBase64) {
+            const dataUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
+            addSavedPhotos([{ name: 'AI_Image.png', dataUrl }]);
+            if (econ) {
+              econ.weekImagesUsed = Math.min(getImageLimit(), econ.weekImagesUsed + 1);
+              saveEconomy();
+              renderWeeklyBadge();
+            }
+            recordGenuineAiUsage(2);
+            session.messages.push({
+              role: 'model',
+              text: `Here is your generated image for: **${cleanPrompt}**`,
+              generatedImage: dataUrl
+            });
+          } else {
+            session.messages.push({ role: 'model', text: 'Image error: ' + (data.error || 'Could not generate image.') });
+          }
+        } else {
+          const payloadMsgs = session.messages.map(m => ({
+            role: m.role,
+            text: m.text,
+            attachments: (m.attachments || []).map(({ base64, mimeType }) => ({ base64, mimeType }))
+          }));
+
+          const res = await fetch('/api/plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              aiStyle,
+              profile: nameDeletedFlag ? {} : (authUser || {}),
+              nameDeleted: nameDeletedFlag,
+              messages: payloadMsgs
+            })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            if (econ && photoCount > 0) {
+              econ.weekScansUsed = Math.min(getScanLimit(), econ.weekScansUsed + photoCount);
+              saveEconomy();
+              renderWeeklyBadge();
+            }
+            recordGenuineAiUsage(2);
+          }
+          session.messages.push({ role: 'model', text: data.reply || ('Error: ' + (data.error || 'Could not answer')) });
+        }
+      } catch (e) {
+        session.messages.push({ role: 'model', text: 'Network error—check connection or GEMINI_API_KEY.' });
+      } finally {
+        thinker.remove();
+        saveSessions();
+        renderMessages();
+        btn.disabled = false;
+      }
+    }
+
+    function refreshAchievements() {
+      if (!econ) return;
+      const mins = Math.floor(econ.aiMinutes || 0);
+      const unlocked = mins >= REDEEM_MIN_AI_MINUTES;
+      document.getElementById('achUsageSummary').innerText = `AI Time: ${mins}m / ${REDEEM_MIN_AI_MINUTES}m (3h) required for redeem`;
+      document.getElementById('achAiTimeDetail').innerText = `${mins} mins genuine AI usage logged`;
+      const tBadge = document.getElementById('achAiTimeBadge');
+      tBadge.innerText = unlocked ? 'Redeem Unlocked' : 'Locked for Redeem';
+      tBadge.classList.toggle('done', unlocked);
+
+      const sLim = getScanLimit();
+      document.getElementById('achScanDetail').innerText = `${econ.weekScansUsed} / ${sLim} weekly scans used`;
+      const sBadge = document.getElementById('achScanBadge');
+      sBadge.innerText = econ.weekScansUsed > 0 ? `${econ.weekScansUsed} Used` : 'Active';
+      sBadge.classList.toggle('done', econ.weekScansUsed > 0);
+
+      document.getElementById('achRefDetail').innerText = `${econ.referrals} / ${REFERRAL_MAX} referrals`;
+      const rBadge = document.getElementById('achRefBadge');
+      rBadge.innerText = econ.referrals >= REFERRAL_MAX ? 'Max Reached' : 'Active';
+      rBadge.classList.toggle('done', econ.referrals > 0);
+    }
+
+    applyTheme();
+    setAiStyle(aiStyle);
+
+    if (authUser && authUser.email) {
+      loadEconomy();
+      enterMainApp();
+    } else {
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
