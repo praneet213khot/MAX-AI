@@ -53,6 +53,27 @@
       max-width: 780px; margin: 0 auto; background: var(--bg); position: relative;
     }
 
+    /* Auth Gate Screen First */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 22px; padding: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--elevated); color: var(--text); }
+
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px; flex-shrink: 0; background: var(--bg);
@@ -180,11 +201,18 @@
       0%, 100% { opacity: 0.35; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.2); }
     }
-    .thinking-line { color: var(--muted); font-size: 12px; margin: 2px 0; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 15px; margin-bottom: 12px;
+    }
+    .warn-banner {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24; border-radius: 14px; padding: 11px 13px; font-size: 12px; margin-bottom: 12px;
+    }
+    .pause-banner {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171; border-radius: 14px; padding: 11px 13px; font-size: 12px; margin-bottom: 12px;
     }
     .ach-card {
       background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.35);
@@ -203,16 +231,11 @@
     }
     .preset-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
 
-    .row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
-    }
-    .row:last-of-type { border-bottom: none; }
     label.lbl {
       display: block; font-size: 11px; color: var(--muted);
-      margin: 12px 0 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+      margin: 11px 0 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
     }
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"], input[type="email"] {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
     }
@@ -315,7 +338,7 @@
 
     .drawer-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px;
+      padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; gap: 6px;
     }
     .pk-badge {
       width: 36px; height: 36px; border-radius: 50%;
@@ -330,19 +353,62 @@
     }
     .modal-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; width: 100%; max-width: 390px;
+      padding: 20px; width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto;
     }
-    .one-click-card {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px;
-    }
-    .one-click-card:hover { border-color: var(--emerald); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <!-- 1. Login / Sign Up First Gate (One-Click Google + Account Auth) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <svg class="logo-mark" style="width:36px;height:36px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="11" fill="url(#maxAuthGrad)"/>
+          <path d="M8 25V11L18 20L28 11V25" stroke="#032619" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="28" cy="24.5" r="2.8" fill="#032619"/>
+          <defs>
+            <linearGradient id="maxAuthGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10b981"/>
+              <stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <h2 style="margin:0;font-size:18px;">MAX AI</h2>
+          <div style="font-size:12px;color:var(--muted);">Sign up or log in to continue</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabSignup" class="auth-tab active" onclick="switchAuthTab('signup')">Sign Up</button>
+        <button id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
+      </div>
+
+      <div id="gsiAuthBtnWrap" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
+      <button class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="oneClickGoogleConnect()">
+        ⚡ One-Click Google Connect
+      </button>
+
+      <label class="lbl">Your Name</label>
+      <input type="text" id="authNameInput" placeholder="Enter your name" />
+
+      <label class="lbl">Email</label>
+      <input type="email" id="authEmailInput" placeholder="you@example.com" />
+
+      <label class="lbl">Referral Code (Optional · First 3 Weeks Only)</label>
+      <input type="text" id="authRefInput" placeholder="e.g. MAXREF10" />
+
+      <div id="authErrorMsg" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
+
+      <button id="authSubmitBtn" class="btn-primary" style="width:100%;margin-top:14px;" onclick="submitAuthForm()">
+        Create Account & Enter MAX AI
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="app hidden">
     <div class="topbar">
       <div class="top-left">
         <button class="icon-circle" onclick="openDrawer(true)" aria-label="Menu">≡</button>
@@ -362,7 +428,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button id="topProBtn" class="pro-pill" onclick="openPremiumModal()">✨ PRO</button>
+        <button id="topProBtn" class="pro-pill" onclick="openWalletProModal()">₹15 PRO</button>
         <button class="icon-circle" onclick="toggleTheme()" title="Theme">🌓</button>
         <button class="icon-circle" onclick="newChatSession()" title="New Chat">✎</button>
       </div>
@@ -375,11 +441,11 @@
         <button id="modeThinking" class="mode-pill" onclick="setAiStyle('thinking')">Think Harder</button>
         <button id="modeRapid" class="mode-pill" onclick="setAiStyle('rapid')">Rapid</button>
       </div>
-      <div id="photoQuotaBadge" class="quota-chip">Chats: ∞ · Photos: 15/15</div>
+      <div id="weeklyQuotaBadge" class="quota-chip">Scans: 40/wk · Imgs: 5/wk</div>
     </div>
 
     <div id="scrollArea" class="scroll-area">
-      <!-- 1. Chat Screen -->
+      <!-- Chat Screen -->
       <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;">
         <div id="emptyState" class="empty-center">
           <svg class="logo-mark" style="width:46px;height:46px;margin-bottom:4px;" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -408,140 +474,42 @@
         <div id="chatStream" class="chat-list hidden"></div>
       </div>
 
-      <!-- 2. Dedicated Fit & Budget Screen -->
-      <div id="fitScreen" class="hidden">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <h3 style="margin:0 0 3px;">Fit App Connect & Step Sensor</h3>
-              <div id="fitSyncStatus" style="font-size:12px;color:var(--muted);">Connect/sync steps or walk with sensor ON</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="stepSensorBtn" class="btn-fit" onclick="toggleSensorStepCounter()">Start Step Sensor</button>
-              <button class="btn-secondary" onclick="document.getElementById('fitSyncFile').click()">📲 Connect Fit Data</button>
-              <button class="btn-secondary" onclick="exportFitSnapshot()">⬇️ Export</button>
-            </div>
-          </div>
-          <div id="fitAppBanner" style="font-size:12px;color:var(--emerald);margin-top:8px;"></div>
-          <input type="file" id="fitSyncFile" accept=".json,.csv,text/csv,application/json" class="hidden" onchange="onFitSyncFileSelected(event)" />
-          <input type="file" id="fitMediaFile" accept="image/*,video/*,application/pdf" multiple class="hidden" onchange="onFitFilesSelected(event)" />
-          <div id="fitAttachChips" class="attach-chips" style="margin-top:8px;"></div>
-        </div>
-
-        <div id="fitSetupCard" class="card">
-          <h3 style="margin:0 0 4px;">Fit & Budget Setup</h3>
-          <p style="margin:0 0 8px;font-size:12px;color:var(--muted);">Turn ON only what you want calculated. Zero forced BMI rules.</p>
-
-          <div class="row"><span>🚶 Daily Steps</span><input type="checkbox" id="useSteps" checked /></div>
-          <div class="row"><span>🏋️ Gym / Home Workouts</span><input type="checkbox" id="useWorkout" checked /></div>
-          <div class="row"><span>💧 Water & Hydration</span><input type="checkbox" id="useWater" checked /></div>
-          <div class="row"><span>🥗 Budget Meal Targets</span><input type="checkbox" id="useMeals" checked /></div>
-
-          <label class="lbl">Age</label>
-          <input type="number" id="ageInput" min="8" max="100" placeholder="Enter your age (e.g. 17)" />
-
-          <label class="lbl">Daily Step Target</label>
-          <input type="number" id="stepTargetInput" value="8000" min="500" step="500" />
-
-          <label class="lbl">Goal</label>
-          <select id="goal">
-            <option value="Build Muscle & Strength">Build Muscle & Strength</option>
-            <option value="Lose Fat Sustainably">Lose Fat Sustainably</option>
-            <option value="Stay Active & Energized">Stay Active & Energized</option>
-          </select>
-
-          <label class="lbl">Workout Mode</label>
-          <select id="workoutPlace">
-            <option value="Gym">Gym</option>
-            <option value="Home (No Equipment)">Home (No Equipment)</option>
-          </select>
-
-          <label class="lbl">Daily Food Budget</label>
-          <select id="budget">
-            <option value="Zero Extra Cost (₹0 - Home Kitchen Staples Only)">Free / ₹0 Extra (Home Kitchen Staples Only)</option>
-            <option value="Tight Student Budget (₹100-150/day)">Tight Student Budget (₹100–150/day)</option>
-            <option value="Moderate Home Meals (₹150-300/day)">Moderate Home Meals (₹150–300/day)</option>
-            <option value="Flexible Budget">Flexible Budget</option>
-          </select>
-
-          <label class="lbl">Diet Preference</label>
-          <select id="diet">
-            <option value="Vegetarian">Vegetarian</option>
-            <option value="Eggetarian">Eggetarian</option>
-            <option value="Non-Vegetarian">Non-Vegetarian</option>
-          </select>
-
-          <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="saveFitSettings()">Save Fit & Budget</button>
-        </div>
-
-        <div id="fitDashCard" class="card hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">Today's Fit & Budget Check-In</h3>
-            <button class="btn-secondary" onclick="editFitSettings()">Edit Setup</button>
-          </div>
-
-          <div id="stepInputWrap" style="margin-top:10px;">
-            <label class="lbl">Connected / Sensor Steps</label>
-            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 12px;">
-              <strong id="sensorStepsDisplay" style="font-size:16px;">0 steps</strong>
-              <button class="btn-secondary" style="padding:5px 10px;" onclick="resetSensorSteps()">Reset</button>
-            </div>
-          </div>
-
-          <div id="waterInputWrap">
-            <label class="lbl">Water Drank Today</label>
-            <input type="text" id="waterLogged" placeholder="e.g. 2.0L" />
-          </div>
-
-          <div id="workoutInputWrap">
-            <label class="lbl">Workout Today</label>
-            <input type="text" id="workoutLogged" placeholder="e.g. Completed 40m chest/triceps" oninput="refreshAchievements()" />
-          </div>
-
-          <button id="calcTargetsBtn" class="btn-primary" style="width:100%;margin-top:14px;" onclick="calculateTargets()">
-            Get Fit & Budget Targets
-          </button>
-
-          <div id="fitPlanResult" class="msg ai hidden" style="margin-top:14px;"></div>
-        </div>
-      </div>
-
-      <!-- 3. Separate Updated Achievements Screen -->
+      <!-- Achievements Screen -->
       <div id="achievementsScreen" class="hidden">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
-              <h3 style="margin:0 0 3px;">Updated Achievements</h3>
-              <div id="achUpdatedTime" style="font-size:12px;color:var(--muted);">Updated just now</div>
+              <h3 style="margin:0 0 3px;">Achievements & AI Usage</h3>
+              <div id="achUsageSummary" style="font-size:12px;color:var(--muted);">AI Time: 0m / 180m (3h) required for redeem</div>
             </div>
-            <button class="btn-fit" onclick="refreshAchievements()">Refresh Status</button>
+            <button class="btn-fit" onclick="refreshAchievements()">Refresh</button>
           </div>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">🚶 Daily Step Target</div>
-          <div id="achStepDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 8,000 steps</div>
-          <span id="achStepBadge" class="ach-status">In Progress</span>
+          <div style="font-weight:800;font-size:14px;">⏱️ AI Usage Gate (3–4 Hrs)</div>
+          <div id="achAiTimeDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 mins logged</div>
+          <span id="achAiTimeBadge" class="ach-status">Locked for Redeem</span>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">🏋️ Daily Workout Milestone</div>
-          <div id="achWorkoutDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">No workout logged as completed yet</div>
-          <span id="achWorkoutBadge" class="ach-status">Pending</span>
+          <div style="font-weight:800;font-size:14px;">📸 Weekly Photo Scan Milestone</div>
+          <div id="achScanDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 40 weekly scans</div>
+          <span id="achScanBadge" class="ach-status">Active</span>
         </div>
 
         <div class="ach-card">
-          <div style="font-weight:800;font-size:14px;">📸 Photo Scan Milestone</div>
-          <div id="achPhotoDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 15 daily scans used</div>
-          <span id="achPhotoBadge" class="ach-status">Active</span>
+          <div style="font-weight:800;font-size:14px;">👥 Referrals (Max 10 · First 3 Weeks)</div>
+          <div id="achRefDetail" style="font-size:13px;color:var(--muted);margin-top:4px;">0 / 10 referrals</div>
+          <span id="achRefBadge" class="ach-status">Active</span>
         </div>
       </div>
 
-      <!-- 4. Focus & Distraction Shield -->
+      <!-- Focus Shield Screen -->
       <div id="focusScreen" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 4px;">🛡️ Focus & Distraction Shield</h3>
-          <div style="font-size:12px;color:var(--muted);">Lock in a study/work sprint & log completed focus sessions</div>
+          <h3 style="margin:0 0 4px;">🛡️ Focus Shield</h3>
+          <div style="font-size:12px;color:var(--muted);">Counts toward your genuine AI & focus time</div>
 
           <div class="preset-row" style="margin-top:12px;">
             <button class="btn-secondary" onclick="setFocusMinutes(25)">25m Sprint</button>
@@ -552,7 +520,7 @@
           <div id="focusTimerText" class="timer-display">25:00</div>
 
           <label class="lbl">Current Focus Task</label>
-          <input type="text" id="focusTaskInput" placeholder="e.g. Physics numericals or coding" />
+          <input type="text" id="focusTaskInput" placeholder="e.g. Coding or exam prep" />
 
           <div style="display:flex;gap:8px;margin-top:14px;">
             <button id="focusStartBtn" class="btn-primary" style="flex:1;" onclick="toggleFocusTimer()">Start Focus</button>
@@ -567,7 +535,7 @@
       </div>
     </div>
 
-    <!-- Plus Popup Sheet (Includes AI Image Creation) -->
+    <!-- Plus Popup Sheet -->
     <div id="plusSheet" class="plus-sheet hidden">
       <button class="sheet-item" onclick="closePlusSheet(); triggerCreateImagePrompt();">
         <span class="sheet-icon">🎨</span><span>Create AI Image</span>
@@ -605,7 +573,7 @@
     </div>
   </div>
 
-  <!-- Left Drawer -->
+  <!-- Left Drawer (Fit Removed) -->
   <div id="drawerBackdrop" class="backdrop hidden" onclick="openDrawer(false); closePlusSheet();"></div>
   <aside id="menuDrawer" class="drawer hidden">
     <div class="drawer-head">
@@ -628,17 +596,14 @@
     <button id="navChat" class="menu-row active" onclick="navigateTo('chat'); openDrawer(false);">
       <span>💬</span><span>Chat</span>
     </button>
-    <button id="navFit" class="menu-row" onclick="navigateTo('fit'); openDrawer(false);">
-      <span>🥗</span><span>Fit & Budget</span>
-    </button>
     <button id="navAch" class="menu-row" onclick="navigateTo('achievements'); refreshAchievements(); openDrawer(false);">
       <span>🏆</span><span>Achievements</span>
     </button>
     <button id="navFocus" class="menu-row" onclick="navigateTo('focus'); openDrawer(false);">
       <span>🛡️</span><span>Focus Shield</span>
     </button>
-    <button class="menu-row" onclick="openDrawer(false); openPremiumModal();">
-      <span>✨</span><span id="drawerProLabel">MAX AI Pro</span>
+    <button class="menu-row" onclick="openDrawer(false); openWalletProModal();">
+      <span>👛</span><span>Wallet, Ads & ₹15 Pro</span>
     </button>
 
     <div id="pinnedSectionWrap" class="hidden">
@@ -653,64 +618,61 @@
       <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0;" onclick="openDrawer(false); openAccountModal();">
         <div id="pkBadge" class="pk-badge">AI</div>
         <div style="min-width:0;">
-          <div id="drawerName" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Set Account</div>
-          <div id="drawerSub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">One-click & Google connect</div>
+          <div id="drawerName" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Account</div>
+          <div id="drawerSub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap to manage</div>
         </div>
       </div>
+      <button class="btn-secondary" onclick="openDrawer(false); logoutToAuthGate();">Logout</button>
     </div>
   </aside>
 
-  <!-- Premium Modal -->
-  <div id="premiumModal" class="modal-wrap hidden">
+  <!-- Wallet, Ads, Referral, Redeem & ₹15 Weekly Pro Modal (No Cancel Option) -->
+  <div id="walletModal" class="modal-wrap hidden">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">✨ MAX AI Pro</h3>
-      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.45;">
-        Unlimited chats, AI image generation, Coding mode, Fit & Budget coach, and Focus Shield.
+      <h3 style="margin:0 0 6px;">👛 Wallet, Ads & ₹15 Weekly Pro</h3>
+      <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
+        1 Coin = ₹0.50 · Free cap: ₹4/day (8 coins) · Pro cap: ₹12/day (24 coins) · No cancel/refund.
       </p>
-      <div class="card" style="padding:12px;margin-bottom:12px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Pro Benefits</div>
-        <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-          • Priority Coding & Think Harder modes<br>
-          • AI Image Generator + Gallery<br>
-          • Fit & Budget + Achievements + Focus Shield
-        </div>
+
+      <div id="rewardGuardBanner"></div>
+
+      <div class="card" style="padding:12px;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:800;">Wallet Balance: <span id="walletCoinsText">0</span> Coins (<span id="walletRsText">₹0.00</span>)</div>
+        <div id="walletStatsText" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
       </div>
-      <div id="proStatusText" style="font-size:12px;color:var(--emerald);font-weight:700;margin-bottom:10px;"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-gold" style="flex:1;" onclick="activateProPlan(true)">Activate Pro</button>
-        <button class="btn-secondary" onclick="activateProPlan(false)">Free Tier</button>
-        <button class="btn-secondary" onclick="closePremiumModal()">Close</button>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button id="watchAdBtn" class="btn-primary" style="flex:1;" onclick="watchAdAction()">Watch Ad (70/30 Split)</button>
+        <button class="btn-secondary" onclick="applyReferralBonusAction()">+1 Referral (Max 10)</button>
       </div>
+
+      <label class="lbl">Redeem Method (Requires 3–4 Hrs AI Usage)</label>
+      <select id="redeemMethodSelect">
+        <option value="Redeem Code">Redeem Code</option>
+        <option value="FamPay">FamPay</option>
+        <option value="GPay">GPay</option>
+      </select>
+      <button class="btn-fit" style="width:100%;margin-top:8px;" onclick="redeemCoinsAction()">Redeem / Withdraw</button>
+      <div id="redeemStatusMsg" style="font-size:12px;margin-top:6px;color:var(--emerald);"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+      <div style="font-size:13px;font-weight:800;">₹15 Weekly Pro Pack (No Cancel · 90% Dev / 10% Ref)</div>
+      <div style="font-size:11px;color:var(--muted);margin:4px 0 8px;">140 scans/wk · 35 AI images/wk · Up to ₹12/day cap</div>
+      <button id="buyWeeklyProBtn" class="btn-gold" style="width:100%;" onclick="activateWeeklyPro()">Activate ₹15 Weekly Pro (Final)</button>
+
+      <button class="btn-secondary" style="width:100%;margin-top:10px;" onclick="closeWalletProModal()">Close</button>
     </div>
   </div>
 
-  <!-- One-Click Account + Google Connect Modal -->
+  <!-- Account Modal -->
   <div id="accountModal" class="modal-wrap hidden">
     <div class="modal-box">
       <h3 style="margin:0 0 6px;">Account & Google Connect</h3>
-      <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.45;">
-        Each device keeps its own profile. Tap an account for one-click switch or connect Google.
-      </p>
-
-      <div id="gsiButtonDiv" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
-
-      <div class="one-click-card" onclick="oneClickSwitchAccount('Praneet', 'praneet@maxai.local', 'PK')">
-        <div><strong>Praneet</strong><div style="font-size:11px;color:var(--muted);">One-click profile</div></div>
-        <span style="color:var(--emerald);font-weight:800;font-size:12px;">Connect</span>
-      </div>
-      <div class="one-click-card" onclick="oneClickSwitchAccount('Personal User', 'user@maxai.local', 'US')">
-        <div><strong>Personal User</strong><div style="font-size:11px;color:var(--muted);">Clean visitor profile</div></div>
-        <span style="color:#38bdf8;font-weight:800;font-size:12px;">Connect</span>
-      </div>
-
-      <label class="lbl">Custom Name</label>
-      <input type="text" id="profileNameInput" placeholder="Enter your name" />
-
-      <label class="lbl">Age</label>
-      <input type="number" id="modalAgeInput" min="8" max="100" placeholder="e.g. 17" />
-
+      <label class="lbl">Saved Name</label>
+      <input type="text" id="modalNameInput" placeholder="Enter your name" />
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-        <button class="btn-primary" style="flex:1;" onclick="saveSavedNameProfile()">Save Name</button>
+        <button class="btn-primary" style="flex:1;" onclick="saveModalName()">Save Name</button>
         <button class="btn-danger" onclick="deleteSavedName()">Delete Name</button>
         <button class="btn-secondary" onclick="closeAccountModal()">Close</button>
       </div>
@@ -719,65 +681,335 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
-    const PHOTO_LIMIT_PER_DAY = 15;
+    const COIN_VALUE_RS = 0.5;
+    const FREE_DAILY_CAP_RS = 4;
+    const PRO_DAILY_CAP_RS = 12;
+    const FREE_ADS_PER_DAY = 10;
+    const FREE_WEEKLY_SCANS = 40;
+    const PRO_WEEKLY_SCANS = 140;
+    const FREE_WEEKLY_IMAGES = 5;
+    const PRO_WEEKLY_IMAGES = 35;
+    const REDEEM_MIN_AI_MINUTES = 180; // 3 hours minimum AI usage gate
+    const REFERRAL_MAX = 10;
+    const REFERRAL_WINDOW_MS = 21 * 24 * 60 * 60 * 1000; // First 3 weeks
 
     let currentView = 'chat';
     let aiStyle = localStorage.getItem('maxai_style') || 'all-rounder';
     let isLightTheme = localStorage.getItem('maxai_theme') === 'light';
-    let isProUser = localStorage.getItem('maxai_pro') === 'true';
+    let authTabMode = 'signup';
+
+    let authUser = JSON.parse(localStorage.getItem('maxai_auth_user') || 'null');
     let nameDeletedFlag = localStorage.getItem('maxai_name_deleted') === 'true';
-    let accountData = JSON.parse(localStorage.getItem('maxai_account') || 'null');
 
-    function renderProUI() {
-      const topBtn = document.getElementById('topProBtn');
-      const drawerLbl = document.getElementById('drawerProLabel');
-      const statusEl = document.getElementById('proStatusText');
-      if (topBtn) topBtn.innerText = isProUser ? '✨ PRO ACTIVE' : '✨ PRO';
-      if (drawerLbl) drawerLbl.innerText = isProUser ? 'MAX AI Pro (Active)' : 'Upgrade to MAX AI Pro';
-      if (statusEl) statusEl.innerText = isProUser ? 'Status: MAX AI Pro is active on this device.' : 'Status: Free plan active.';
+    function getUserId() {
+      if (!authUser) return 'guest';
+      return (authUser.email || authUser.name || 'user').toLowerCase().replace(/[^a-z0-9]/g, '_');
     }
 
-    function openPremiumModal() {
-      renderProUI();
-      document.getElementById('premiumModal').classList.remove('hidden');
-    }
-
-    function closePremiumModal() {
-      document.getElementById('premiumModal').classList.add('hidden');
-    }
-
-    function activateProPlan(enable) {
-      isProUser = !!enable;
-      localStorage.setItem('maxai_pro', String(isProUser));
-      renderProUI();
-    }
-
-    function getAccountId() {
-      if (nameDeletedFlag || !accountData?.name) return 'shared_guest';
-      return (accountData.email || accountData.name).toLowerCase().replace(/[^a-z0-9]/g, '_');
-    }
-
-    function getTodayKey() {
+    function todayStr() {
       return new Date().toISOString().slice(0, 10);
     }
 
-    function getPhotoUsage() {
-      return Number(localStorage.getItem(`maxai_photos_${getAccountId()}_${getTodayKey()}`) || '0');
+    function weekStr() {
+      const now = new Date();
+      const jan1 = new Date(now.getFullYear(), 0, 1);
+      const wk = Math.ceil((((now - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return `${now.getFullYear()}-W${wk}`;
     }
 
-    function addPhotoUsage(n) {
-      const next = getPhotoUsage() + n;
-      localStorage.setItem(`maxai_photos_${getAccountId()}_${getTodayKey()}`, String(next));
-      renderQuotaBadge();
+    // Per-user state with anti-tamper clamping
+    let econ = null;
+    function loadEconomy() {
+      const key = 'maxai_econ_' + getUserId();
+      const def = {
+        createdAt: Date.now(),
+        isWeeklyPro: false,
+        coins: 0,
+        aiMinutes: 0,
+        lastAiPingAt: Date.now(),
+        referrals: 0,
+        referralCode: 'MAX' + getUserId().slice(0, 5).toUpperCase(),
+        dayKey: todayStr(),
+        dayEarnedRs: 0,
+        dayAdsWatched: 0,
+        weekKey: weekStr(),
+        weekScansUsed: 0,
+        weekImagesUsed: 0,
+        inactiveWarnings: 0,
+        rewardsPaused: false
+      };
+      econ = { ...def, ...(JSON.parse(localStorage.getItem(key) || 'null') || {}) };
+      if (econ.dayKey !== todayStr()) {
+        econ.dayKey = todayStr();
+        econ.dayEarnedRs = 0;
+        econ.dayAdsWatched = 0;
+      }
+      if (econ.weekKey !== weekStr()) {
+        econ.weekKey = weekStr();
+        econ.weekScansUsed = 0;
+        econ.weekImagesUsed = 0;
+      }
+      saveEconomy();
+    }
+
+    function saveEconomy() {
+      if (!authUser) return;
+      econ.coins = Math.max(0, Number(econ.coins) || 0);
+      econ.aiMinutes = Math.max(0, Number(econ.aiMinutes) || 0);
+      econ.referrals = Math.min(REFERRAL_MAX, Math.max(0, Number(econ.referrals) || 0));
+      localStorage.setItem('maxai_econ_' + getUserId(), JSON.stringify(econ));
+    }
+
+    function recordGenuineAiUsage(minsToAdd) {
+      if (!econ) return;
+      econ.aiMinutes = (Number(econ.aiMinutes) || 0) + minsToAdd;
+      econ.lastAiPingAt = Date.now();
+      if (econ.aiMinutes >= 30 && econ.rewardsPaused) {
+        econ.rewardsPaused = false;
+      }
+      saveEconomy();
       refreshAchievements();
     }
 
-    function renderQuotaBadge() {
-      const left = Math.max(0, PHOTO_LIMIT_PER_DAY - getPhotoUsage());
-      const badge = document.getElementById('photoQuotaBadge');
-      if (badge) badge.innerText = `Chats: ∞ · Photos: ${left}/${PHOTO_LIMIT_PER_DAY}`;
+    function checkInactivityGuard() {
+      if (!econ) return;
+      const idleMs = Date.now() - (econ.lastAiPingAt || Date.now());
+      // If user hasn't used AI for > 24h while having rewards/ads activity, warn first then pause
+      if (idleMs > 24 * 60 * 60 * 1000 && (econ.coins > 0 || econ.dayAdsWatched > 0)) {
+        if (econ.inactiveWarnings === 0) {
+          econ.inactiveWarnings = 1;
+        } else {
+          econ.rewardsPaused = true;
+        }
+        saveEconomy();
+      }
     }
 
+    function getScanLimit() {
+      return econ?.isWeeklyPro ? PRO_WEEKLY_SCANS : FREE_WEEKLY_SCANS;
+    }
+    function getImageLimit() {
+      return econ?.isWeeklyPro ? PRO_WEEKLY_IMAGES : FREE_WEEKLY_IMAGES;
+    }
+    function getDailyCapRs() {
+      return econ?.isWeeklyPro ? PRO_DAILY_CAP_RS : FREE_DAILY_CAP_RS;
+    }
+
+    function renderWeeklyBadge() {
+      if (!econ) return;
+      const sLeft = Math.max(0, getScanLimit() - econ.weekScansUsed);
+      const iLeft = Math.max(0, getImageLimit() - econ.weekImagesUsed);
+      const b = document.getElementById('weeklyQuotaBadge');
+      if (b) b.innerText = `Scans: ${sLeft}/${getScanLimit()}w · Imgs: ${iLeft}/${getImageLimit()}w`;
+      const proBtn = document.getElementById('topProBtn');
+      if (proBtn) proBtn.innerText = econ.isWeeklyPro ? 'PRO WEEKLY' : '₹15 PRO';
+    }
+
+    // Auth Gate Functions
+    function switchAuthTab(tab) {
+      authTabMode = tab;
+      document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('authSubmitBtn').innerText = tab === 'signup'
+        ? 'Create Account & Enter MAX AI'
+        : 'Login & Enter MAX AI';
+    }
+
+    function completeAuthLogin(name, email, refCode = '') {
+      const cleanName = (name || '').trim();
+      const cleanEmail = (email || '').trim().toLowerCase();
+      if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
+        document.getElementById('authErrorMsg').innerText = 'Please enter a valid name and email.';
+        return;
+      }
+      nameDeletedFlag = false;
+      localStorage.setItem('maxai_name_deleted', 'false');
+      authUser = { name: cleanName, email: cleanEmail, signedInAt: Date.now() };
+      localStorage.setItem('maxai_auth_user', JSON.stringify(authUser));
+      document.getElementById('authErrorMsg').innerText = '';
+      loadEconomy();
+
+      if (refCode && refCode.trim() && (Date.now() - econ.createdAt <= REFERRAL_WINDOW_MS) && econ.referrals < REFERRAL_MAX) {
+        econ.referrals += 1;
+        saveEconomy();
+      }
+
+      enterMainApp();
+    }
+
+    function submitAuthForm() {
+      completeAuthLogin(
+        document.getElementById('authNameInput').value,
+        document.getElementById('authEmailInput').value,
+        document.getElementById('authRefInput').value
+      );
+    }
+
+    function oneClickGoogleConnect() {
+      completeAuthLogin('Google User', 'google.user@maxai.local');
+    }
+
+    function decodeJwtPayload(token) {
+      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(b64));
+    }
+
+    function onGoogleCredential(response) {
+      const p = decodeJwtPayload(response.credential);
+      completeAuthLogin(p.name || 'Google Account', p.email || 'user@gmail.com');
+    }
+
+    function logoutToAuthGate() {
+      authUser = null;
+      localStorage.removeItem('maxai_auth_user');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
+    }
+
+    function enterMainApp() {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      checkInactivityGuard();
+      loadSessionsForAccount();
+      renderAccountUI();
+      renderWeeklyBadge();
+      renderSessionList();
+      renderMessages();
+      renderSavedPhotosGallery();
+      refreshAchievements();
+      renderFocusUI();
+    }
+
+    // Wallet, Ads, Referral, Redeem & ₹15 Pro
+    function openWalletProModal() {
+      checkInactivityGuard();
+      renderWalletProUI();
+      document.getElementById('walletModal').classList.remove('hidden');
+    }
+
+    function closeWalletProModal() {
+      document.getElementById('walletModal').classList.add('hidden');
+    }
+
+    function renderWalletProUI() {
+      if (!econ) return;
+      const rs = (econ.coins * COIN_VALUE_RS).toFixed(2);
+      document.getElementById('walletCoinsText').innerText = String(econ.coins);
+      document.getElementById('walletRsText').innerText = `₹${rs}`;
+      document.getElementById('walletStatsText').innerText =
+        `Today: ₹${econ.dayEarnedRs.toFixed(2)} / ₹${getDailyCapRs()} cap · Ads: ${econ.dayAdsWatched}/${FREE_ADS_PER_DAY} · AI Time: ${Math.floor(econ.aiMinutes)}m`;
+
+      const guard = document.getElementById('rewardGuardBanner');
+      if (econ.rewardsPaused) {
+        guard.className = 'pause-banner';
+        guard.innerText = 'Rewards PAUSED due to low/inactive AI usage. Use AI chat/coding/focus to resume.';
+      } else if (econ.inactiveWarnings > 0) {
+        guard.className = 'warn-banner';
+        guard.innerText = 'Warning: Keep using AI regularly or rewards will pause.';
+      } else {
+        guard.className = 'hidden';
+        guard.innerText = '';
+      }
+
+      const proBtn = document.getElementById('buyWeeklyProBtn');
+      proBtn.innerText = econ.isWeeklyPro
+        ? '₹15 Weekly Pro Active (No Cancel)'
+        : 'Activate ₹15 Weekly Pro (Final)';
+      proBtn.disabled = !!econ.isWeeklyPro;
+    }
+
+    function watchAdAction() {
+      if (!econ) return;
+      const status = document.getElementById('redeemStatusMsg');
+      if (econ.rewardsPaused) {
+        status.innerText = 'Rewards paused. Use AI first.';
+        return;
+      }
+      if (!econ.isWeeklyPro && econ.dayAdsWatched >= FREE_ADS_PER_DAY) {
+        status.innerText = `Daily ad limit (${FREE_ADS_PER_DAY}/day) reached for free tier.`;
+        return;
+      }
+      const capRs = getDailyCapRs();
+      const remainingRs = Math.max(0, capRs - econ.dayEarnedRs);
+      if (remainingRs <= 0) {
+        status.innerText = `Daily earning cap (₹${capRs}/day) reached.`;
+        return;
+      }
+
+      // User share (30% of ₹1.00 ad unit = ₹0.30 -> 1 coin = ₹0.50 rounded safely within cap)
+      const rewardRs = Math.min(remainingRs, 0.5);
+      const coinsAdded = Math.max(1, Math.round(rewardRs / COIN_VALUE_RS));
+      econ.dayAdsWatched += 1;
+      econ.dayEarnedRs = Number((econ.dayEarnedRs + coinsAdded * COIN_VALUE_RS).toFixed(2));
+      econ.coins += coinsAdded;
+      saveEconomy();
+      renderWalletProUI();
+      status.innerText = `+${coinsAdded} coin (₹${(coinsAdded * COIN_VALUE_RS).toFixed(2)}) added (70% dev / 30% user).`;
+    }
+
+    function applyReferralBonusAction() {
+      if (!econ) return;
+      const status = document.getElementById('redeemStatusMsg');
+      if (econ.rewardsPaused) {
+        status.innerText = 'Rewards paused due to low AI usage.';
+        return;
+      }
+      if (Date.now() - econ.createdAt > REFERRAL_WINDOW_MS) {
+        status.innerText = 'Referral window expired (first 3 weeks only).';
+        return;
+      }
+      if (econ.aiMinutes < REDEEM_MIN_AI_MINUTES) {
+        status.innerText = `Need ${REDEEM_MIN_AI_MINUTES} mins (3–4 hrs) AI usage for referral reward (Current: ${Math.floor(econ.aiMinutes)}m).`;
+        return;
+      }
+      if (econ.referrals >= REFERRAL_MAX) {
+        status.innerText = 'Max 10 referrals limit reached.';
+        return;
+      }
+      econ.referrals += 1;
+      econ.coins += 2; // ₹1.00 = 2 coins
+      saveEconomy();
+      renderWalletProUI();
+      refreshAchievements();
+      status.innerText = `+2 coins (₹1.00) referral credit added (${econ.referrals}/10).`;
+    }
+
+    function redeemCoinsAction() {
+      if (!econ) return;
+      const status = document.getElementById('redeemStatusMsg');
+      const method = document.getElementById('redeemMethodSelect').value;
+
+      if (econ.rewardsPaused) {
+        status.innerText = 'Cannot redeem while rewards are paused.';
+        return;
+      }
+      if (econ.aiMinutes < REDEEM_MIN_AI_MINUTES) {
+        status.innerText = `Redeem locked: complete ${REDEEM_MIN_AI_MINUTES} mins (3–4 hrs) AI usage first (${Math.floor(econ.aiMinutes)}m done).`;
+        return;
+      }
+      if (econ.coins < 2) {
+        status.innerText = 'Need at least 2 coins (₹1.00) to redeem.';
+        return;
+      }
+      const redeemedRs = (econ.coins * COIN_VALUE_RS).toFixed(2);
+      econ.coins = 0;
+      saveEconomy();
+      renderWalletProUI();
+      status.innerText = `Redeemed ₹${redeemedRs} via ${method}.`;
+    }
+
+    function activateWeeklyPro() {
+      if (!econ) return;
+      econ.isWeeklyPro = true;
+      // 90% developer share (₹13.50) / 10% referrer pool (₹1.50 -> 3 coins if referred)
+      if (econ.referrals > 0) econ.coins += 3;
+      saveEconomy();
+      renderWeeklyBadge();
+      renderWalletProUI();
+      refreshAchievements();
+    }
+
+    // Photos & Review
     let savedPhotos = JSON.parse(localStorage.getItem('maxai_saved_photos') || '[]');
     function persistSavedPhotos() {
       try {
@@ -844,7 +1076,7 @@
     let activeSessionId = null;
 
     function loadSessionsForAccount() {
-      const key = 'maxai_sessions_' + getAccountId();
+      const key = 'maxai_sessions_' + getUserId();
       sessions = JSON.parse(localStorage.getItem(key) || '[]');
       activeSessionId = sessions[0]?.id || null;
       if (!activeSessionId) {
@@ -853,11 +1085,10 @@
         activeSessionId = s.id;
         saveSessions();
       }
-      renderQuotaBadge();
     }
 
     function saveSessions() {
-      const key = 'maxai_sessions_' + getAccountId();
+      const key = 'maxai_sessions_' + getUserId();
       const clean = sessions.slice(0, 40).map(s => ({
         ...s,
         messages: s.messages.map(({ attachments, generatedImage, ...m }) => m)
@@ -865,57 +1096,7 @@
       localStorage.setItem(key, JSON.stringify(clean));
     }
 
-    let fitSettings = JSON.parse(localStorage.getItem('maxai_fit_settings') || 'null');
-    let stepTrackerState = JSON.parse(localStorage.getItem('maxai_real_steps') || '{"count":0}');
     let pendingChatAttachments = [];
-    let pendingFitAttachments = [];
-
-    function onFitSyncFileSelected(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const raw = String(ev.target.result || '');
-        let importedSteps = null;
-        let importedWater = null;
-        try {
-          const json = JSON.parse(raw);
-          importedSteps = Number(json.steps ?? json.stepCount ?? json.dailySteps);
-          importedWater = json.water ?? json.hydration;
-        } catch (_) {
-          const match = raw.match(/\b(\d{3,6})\b/);
-          if (match) importedSteps = Number(match[1]);
-        }
-        if (importedSteps && importedSteps > 0) {
-          stepTrackerState.count = importedSteps;
-          localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
-          updateStepDisplays();
-          refreshAchievements();
-          document.getElementById('fitAppBanner').innerText = `Connected & synced ${importedSteps.toLocaleString()} steps from ${file.name}.`;
-        }
-        if (importedWater && document.getElementById('waterLogged')) {
-          document.getElementById('waterLogged').value = String(importedWater);
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    function exportFitSnapshot() {
-      const payload = JSON.stringify({
-        steps: Number(stepTrackerState.count) || 0,
-        stepTarget: fitSettings?.stepTarget || 8000,
-        water: document.getElementById('waterLogged')?.value || '',
-        exportedAt: new Date().toISOString()
-      }, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'maxai-fit-sync.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
 
     let focusSecondsLeft = 25 * 60;
     let focusInterval = null;
@@ -967,6 +1148,7 @@
           const task = document.getElementById('focusTaskInput').value.trim() || 'Focus Sprint';
           focusSessions.unshift({ task, mins: startMins, at: Date.now() });
           localStorage.setItem('maxai_focus_sessions', JSON.stringify(focusSessions.slice(0, 30)));
+          recordGenuineAiUsage(startMins);
           focusSecondsLeft = 25 * 60;
           renderFocusUI();
         }
@@ -989,12 +1171,6 @@
       document.getElementById('modeCoding').classList.toggle('active', style === 'coding');
       document.getElementById('modeThinking').classList.toggle('active', style === 'thinking');
       document.getElementById('modeRapid').classList.toggle('active', style === 'rapid');
-      const inp = document.getElementById('chatInput');
-      if (inp) {
-        inp.placeholder = style === 'coding'
-          ? 'Enter coding prompt (code-only output)...'
-          : 'Ask anything or describe an image to create...';
-      }
     }
 
     function togglePlusSheet() {
@@ -1017,727 +1193,4 @@
     function triggerCreateImagePrompt() {
       navigateTo('chat');
       const inp = document.getElementById('chatInput');
-      if (!inp.value.trim()) inp.value = 'Create image: ';
-      inp.focus();
-    }
-
-    let sensorActive = false;
-    let lastPeakTime = 0;
-    let prevMag = null;
-
-    function onDeviceMotion(event) {
-      if (!sensorActive) return;
-      const now = Date.now();
-      let score = 0;
-      if (event.acceleration && event.acceleration.x !== null && event.acceleration.y !== null && event.acceleration.z !== null) {
-        const { x, y, z } = event.acceleration;
-        score = Math.sqrt(x * x + y * y + z * z);
-      } else if (event.accelerationIncludingGravity && event.accelerationIncludingGravity.x !== null) {
-        const { x, y, z } = event.accelerationIncludingGravity;
-        const g = Math.sqrt(x * x + y * y + z * z);
-        score = prevMag !== null ? Math.abs(g - prevMag) * 2.1 : 0;
-        prevMag = g;
-      }
-      if (score > 1.35 && now - lastPeakTime > 340) {
-        lastPeakTime = now;
-        stepTrackerState.count = (Number(stepTrackerState.count) || 0) + 1;
-        localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
-        updateStepDisplays();
-        refreshAchievements();
-      }
-    }
-
-    async function toggleSensorStepCounter() {
-      const btn = document.getElementById('stepSensorBtn');
-      if (sensorActive) {
-        sensorActive = false;
-        window.removeEventListener('devicemotion', onDeviceMotion);
-        btn.innerText = 'Start Step Sensor';
-        updateStepDisplays();
-        return;
-      }
-      if (!window.DeviceMotionEvent) return;
-      if (typeof DeviceMotionEvent.requestPermission === 'function') {
-        try {
-          const p = await DeviceMotionEvent.requestPermission();
-          if (p !== 'granted') return;
-        } catch (e) { return; }
-      }
-      sensorActive = true;
-      prevMag = null;
-      window.addEventListener('devicemotion', onDeviceMotion);
-      btn.innerText = 'Stop Sensor (Live)';
-      updateStepDisplays();
-    }
-
-    function resetSensorSteps() {
-      stepTrackerState.count = 0;
-      localStorage.setItem('maxai_real_steps', JSON.stringify(stepTrackerState));
-      updateStepDisplays();
-      refreshAchievements();
-    }
-
-    function updateStepDisplays() {
-      const c = Number(stepTrackerState.count) || 0;
-      const disp = document.getElementById('sensorStepsDisplay');
-      if (disp) disp.innerText = `${c.toLocaleString()} steps`;
-      const st = document.getElementById('fitSyncStatus');
-      if (st) st.innerText = sensorActive ? `Live sensor ON · ${c.toLocaleString()} steps` : `${c.toLocaleString()} steps ready`;
-    }
-
-    let recognition = null;
-    let micListening = false;
-
-    function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
-      const btn = document.getElementById('micBtn');
-      if (micListening && recognition) {
-        recognition.stop();
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.lang = navigator.language || 'hi-IN';
-
-      const inp = document.getElementById('chatInput');
-      const prefix = inp.value ? inp.value.trim() + ' ' : '';
-
-      recognition.onstart = () => { micListening = true; btn.classList.add('listening'); };
-      recognition.onresult = event => {
-        let finalT = '', interimT = '';
-        for (let i = 0; i < event.results.length; i++) {
-          if (event.results[i].isFinal) finalT += event.results[i][0].transcript;
-          else interimT += event.results[i][0].transcript;
-        }
-        inp.value = (prefix + finalT + interimT).trim();
-        inp.focus();
-      };
-      recognition.onerror = () => { micListening = false; btn.classList.remove('listening'); };
-      recognition.onend = () => { micListening = false; btn.classList.remove('listening'); inp.focus(); };
-      recognition.start();
-    }
-
-    function getBadgeText(name) {
-      if (!name) return 'AI';
-      if (name.toLowerCase().startsWith('praneet')) return 'PK';
-      const parts = name.trim().split(/\s+/);
-      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
-    }
-
-    function renderAccountUI() {
-      const hasName = !nameDeletedFlag && accountData?.name;
-      const activeName = hasName ? accountData.name : 'Set Account';
-      const age = accountData?.age || fitSettings?.age;
-      document.getElementById('drawerName').innerText = activeName;
-      document.getElementById('drawerSub').innerText = hasName
-        ? (age ? `${activeName} · Age ${age}` : 'Saved until deleted')
-        : 'One-click & Google connect';
-      document.getElementById('pkBadge').innerText = hasName ? getBadgeText(activeName) : 'AI';
-    }
-
-    function oneClickSwitchAccount(name, email, badge) {
-      nameDeletedFlag = false;
-      localStorage.setItem('maxai_name_deleted', 'false');
-      accountData = { ...(accountData || {}), name, email, badge, connected: true };
-      localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      loadSessionsForAccount();
-      renderAccountUI();
-      renderSessionList();
-      renderMessages();
-      closeAccountModal();
-    }
-
-    function decodeJwtPayload(token) {
-      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(atob(b64));
-    }
-
-    function onGoogleLogin(response) {
-      const p = decodeJwtPayload(response.credential);
-      nameDeletedFlag = false;
-      localStorage.setItem('maxai_name_deleted', 'false');
-      accountData = { ...(accountData || {}), name: p.name || 'Google User', email: p.email || '', connected: true };
-      localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      loadSessionsForAccount();
-      renderAccountUI();
-      renderSessionList();
-      renderMessages();
-      closeAccountModal();
-    }
-
-    function openAccountModal() {
-      document.getElementById('profileNameInput').value = (!nameDeletedFlag && accountData?.name) ? accountData.name : '';
-      document.getElementById('modalAgeInput').value = accountData?.age || fitSettings?.age || '';
-      document.getElementById('accountModal').classList.remove('hidden');
-
-      if (window.google && GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleLogin });
-        google.accounts.id.renderButton(document.getElementById('gsiButtonDiv'), {
-          theme: 'filled_blue', size: 'medium', text: 'signin_with'
-        });
-      }
-    }
-
-    function closeAccountModal() {
-      document.getElementById('accountModal').classList.add('hidden');
-    }
-
-    function saveSavedNameProfile() {
-      const enteredName = document.getElementById('profileNameInput').value.trim();
-      const ageVal = document.getElementById('modalAgeInput').value.trim();
-
-      if (enteredName) {
-        nameDeletedFlag = false;
-        localStorage.setItem('maxai_name_deleted', 'false');
-        accountData = {
-          ...(accountData || {}),
-          name: enteredName,
-          email: accountData?.email || (enteredName.toLowerCase().replace(/[^a-z0-9]/g, '') + '@maxai.local'),
-          age: ageVal ? Number(ageVal) : (accountData?.age || ''),
-          connected: true
-        };
-        localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      } else if (ageVal) {
-        accountData = { ...(accountData || {}), age: Number(ageVal) };
-        localStorage.setItem('maxai_account', JSON.stringify(accountData));
-      }
-
-      loadSessionsForAccount();
-      renderAccountUI();
-      renderSessionList();
-      renderMessages();
-      closeAccountModal();
-    }
-
-    function deleteSavedName() {
-      nameDeletedFlag = true;
-      localStorage.setItem('maxai_name_deleted', 'true');
-      localStorage.removeItem('maxai_account');
-      accountData = null;
-      loadSessionsForAccount();
-      renderAccountUI();
-      renderSessionList();
-      renderMessages();
-      closeAccountModal();
-    }
-
-    function openDrawer(show) {
-      document.getElementById('drawerBackdrop').classList.toggle('hidden', !show);
-      document.getElementById('menuDrawer').classList.toggle('hidden', !show);
-      if (show) renderSessionList();
-    }
-
-    function newChatSession() {
-      const s = { id: 's_' + Date.now(), title: 'New Chat', pinned: false, messages: [] };
-      sessions.unshift(s);
-      activeSessionId = s.id;
-      saveSessions();
-      navigateTo('chat');
-      renderSessionList();
-      renderMessages();
-    }
-
-    function selectSession(id) {
-      activeSessionId = id;
-      navigateTo('chat');
-      renderSessionList();
-      renderMessages();
-      openDrawer(false);
-    }
-
-    function togglePinSession(e, id) {
-      e.stopPropagation();
-      const target = sessions.find(s => s.id === id);
-      if (target) target.pinned = !target.pinned;
-      saveSessions();
-      renderSessionList();
-    }
-
-    function renderSessionList() {
-      const pinnedWrap = document.getElementById('pinnedSectionWrap');
-      const pinnedBox = document.getElementById('pinnedChatsList');
-      const chatsBox = document.getElementById('drawerChats');
-      pinnedBox.innerHTML = '';
-      chatsBox.innerHTML = '';
-
-      const pinned = sessions.filter(s => s.pinned);
-      pinnedWrap.classList.toggle('hidden', pinned.length === 0);
-
-      const makeRow = (s) => {
-        const row = document.createElement('div');
-        row.className = 'chat-row' + (s.id === activeSessionId ? ' active' : '');
-        row.onclick = () => selectSession(s.id);
-
-        const span = document.createElement('span');
-        span.className = 'chat-title-text';
-        span.innerText = s.title || 'New Chat';
-
-        const pin = document.createElement('button');
-        pin.className = 'pin-btn' + (s.pinned ? ' pinned' : '');
-        pin.innerText = s.pinned ? '★' : '☆';
-        pin.title = 'Pin chat';
-        pin.onclick = (ev) => togglePinSession(ev, s.id);
-
-        row.appendChild(span);
-        row.appendChild(pin);
-        return row;
-      };
-
-      pinned.forEach(s => pinnedBox.appendChild(makeRow(s)));
-      sessions.forEach(s => chatsBox.appendChild(makeRow(s)));
-    }
-
-    function navigateTo(view) {
-      currentView = view;
-      const isChat = view === 'chat';
-      const isFit = view === 'fit';
-      const isAch = view === 'achievements';
-      const isFocus = view === 'focus';
-
-      document.getElementById('chatScreen').classList.toggle('hidden', !isChat);
-      document.getElementById('subbar').classList.toggle('hidden', !isChat);
-      document.getElementById('bottomDock').classList.toggle('hidden', !isChat);
-      document.getElementById('fitScreen').classList.toggle('hidden', !isFit);
-      document.getElementById('achievementsScreen').classList.toggle('hidden', !isAch);
-      document.getElementById('focusScreen').classList.toggle('hidden', !isFocus);
-
-      document.getElementById('navChat').classList.toggle('active', isChat);
-      document.getElementById('navFit').classList.toggle('active', isFit);
-      document.getElementById('navAch').classList.toggle('active', isAch);
-      document.getElementById('navFocus').classList.toggle('active', isFocus);
-
-      const titles = { chat: 'MAX AI', fit: 'Fit & Budget', achievements: 'Achievements', focus: 'Focus Shield' };
-      document.getElementById('topTitle').innerText = titles[view] || 'MAX AI';
-
-      if (isChat) renderSavedPhotosGallery();
-      if (isFit) renderFitView();
-      if (isAch) refreshAchievements();
-      if (isFocus) renderFocusUI();
-    }
-
-    function renderMarkdown(raw) {
-      const clean = raw.replace(/^(#{1,6})\s*\*\*(.*?)\*\*\s*$/gm, '$1 $2');
-      return marked.parse(clean);
-    }
-
-    function createThinkingCard(modeStyle) {
-      const box = document.createElement('div');
-      box.className = 'thinking-card';
-      const label = modeStyle === 'coding'
-        ? 'Writing clean code...'
-        : modeStyle === 'thinking'
-        ? 'Thinking & executing...'
-        : 'Working on it...';
-      box.innerHTML = `<div class="thinking-top"><span class="pulse-dot"></span><span>${label}</span></div>`;
-      return { el: box, stop: () => {} };
-    }
-
-    function buildOptionalReviewBox(msgKey) {
-      const existing = optionalReviews[msgKey] || { stars: 0, comment: '' };
-      const box = document.createElement('div');
-      box.className = 'optional-review';
-
-      const top = document.createElement('div');
-      top.className = 'review-top-row';
-
-      const lbl = document.createElement('span');
-      lbl.style.color = 'var(--muted)';
-      lbl.innerText = existing.stars ? `Optional rating: ${existing.stars}/5` : 'Optional rating & review';
-
-      const stars = document.createElement('div');
-      stars.className = 'stars-wrap';
-      for (let s = 1; s <= 5; s++) {
-        const b = document.createElement('button');
-        b.className = 'star-btn' + (s <= existing.stars ? ' lit' : '');
-        b.innerText = '★';
-        b.onclick = () => {
-          saveOptionalReview(msgKey, s, input.value);
-          renderMessages();
-        };
-        stars.appendChild(b);
-      }
-      top.appendChild(lbl);
-      top.appendChild(stars);
-
-      const inputRow = document.createElement('div');
-      inputRow.className = 'review-input-row';
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.placeholder = 'Optional review (skip if not needed)...';
-      input.value = existing.comment || '';
-
-      const saveBtn = document.createElement('button');
-      saveBtn.className = 'btn-secondary';
-      saveBtn.innerText = existing.comment ? 'Saved' : 'Save';
-      saveBtn.onclick = () => {
-        saveOptionalReview(msgKey, optionalReviews[msgKey]?.stars || 5, input.value.trim());
-        saveBtn.innerText = 'Saved';
-      };
-
-      inputRow.appendChild(input);
-      inputRow.appendChild(saveBtn);
-      box.appendChild(top);
-      box.appendChild(inputRow);
-      return box;
-    }
-
-    function renderMessages() {
-      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
-      const emptyEl = document.getElementById('emptyState');
-      const streamEl = document.getElementById('chatStream');
-      renderSavedPhotosGallery();
-
-      if (!session || session.messages.length === 0) {
-        emptyEl.classList.remove('hidden');
-        streamEl.classList.add('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      streamEl.classList.remove('hidden');
-      streamEl.innerHTML = '';
-
-      session.messages.forEach((m, idx) => {
-        const div = document.createElement('div');
-        div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
-        if (m.role === 'user') {
-          if (m.attachments) {
-            m.attachments.forEach(att => {
-              if (att.mimeType?.startsWith('image/') && att.dataUrl) {
-                const img = document.createElement('img');
-                img.src = att.dataUrl;
-                div.appendChild(img);
-              } else if (att.mimeType?.startsWith('video/') && att.dataUrl) {
-                const vid = document.createElement('video');
-                vid.src = att.dataUrl;
-                vid.controls = true;
-                div.appendChild(vid);
-              } else if (att.name) {
-                const f = document.createElement('div');
-                f.style.fontSize = '12px';
-                f.style.opacity = '0.85';
-                f.innerText = `📄 ${att.name}`;
-                div.appendChild(f);
-              }
-            });
-          }
-          const t = document.createElement('div');
-          t.innerText = m.text;
-          div.appendChild(t);
-        } else {
-          const body = document.createElement('div');
-          body.innerHTML = renderMarkdown(m.text);
-          div.appendChild(body);
-          if (m.generatedImage) {
-            const gImg = document.createElement('img');
-            gImg.src = m.generatedImage;
-            gImg.alt = 'Generated AI Image';
-            div.appendChild(gImg);
-          }
-          div.appendChild(buildOptionalReviewBox(`${session.id}_${idx}`));
-        }
-        streamEl.appendChild(div);
-      });
-
-      streamEl.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
-      if (window.MathJax?.typesetPromise) MathJax.typesetPromise([streamEl]).catch(() => {});
-      const area = document.getElementById('scrollArea');
-      area.scrollTop = area.scrollHeight;
-    }
-
-    function readFilesIntoList(fileList, targetArr, renderFn) {
-      Array.from(fileList || []).forEach(file => {
-        const isImg = (file.type || '').startsWith('image/');
-        if (isImg) {
-          const queued = pendingChatAttachments.filter(a => a.mimeType?.startsWith('image/')).length + pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/')).length;
-          if (getPhotoUsage() + queued >= PHOTO_LIMIT_PER_DAY) {
-            alert('15 photo scans limit reached for today on this account. Text chats remain unlimited.');
-            return;
-          }
-        }
-        if (file.size > 15 * 1024 * 1024) {
-          alert(`${file.name} is large; try files under 15MB.`);
-          return;
-        }
-        const r = new FileReader();
-        r.onload = ev => {
-          const dataUrl = ev.target.result;
-          targetArr.push({ name: file.name, mimeType: file.type || 'application/octet-stream', base64: dataUrl.split(',')[1], dataUrl });
-          renderFn();
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    function renderChatChips() {
-      const box = document.getElementById('chatAttachChips');
-      box.innerHTML = '';
-      pendingChatAttachments.forEach((a, i) => {
-        const c = document.createElement('div');
-        c.className = 'attach-chip';
-        c.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="pendingChatAttachments.splice(${i},1);renderChatChips();">✕</button>`;
-        box.appendChild(c);
-      });
-    }
-
-    function onChatFilesSelected(e) {
-      readFilesIntoList(e.target.files, pendingChatAttachments, renderChatChips);
-      e.target.value = '';
-    }
-
-    function renderFitChips() {
-      const box = document.getElementById('fitAttachChips');
-      box.innerHTML = '';
-      pendingFitAttachments.forEach((a, i) => {
-        const c = document.createElement('div');
-        c.className = 'attach-chip';
-        c.innerHTML = `<span>${a.name}</span><button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="pendingFitAttachments.splice(${i},1);renderFitChips();">✕</button>`;
-        box.appendChild(c);
-      });
-    }
-
-    function onFitFilesSelected(e) {
-      readFilesIntoList(e.target.files, pendingFitAttachments, renderFitChips);
-      e.target.value = '';
-    }
-
-    async function sendChatPrompt() {
-      closePlusSheet();
-      const inp = document.getElementById('chatInput');
-      const btn = document.getElementById('sendBtn');
-      const text = inp.value.trim();
-      if (!text && pendingChatAttachments.length === 0) return;
-
-      if (userAskedToDeleteName(text)) {
-        nameDeletedFlag = true;
-        localStorage.setItem('maxai_name_deleted', 'true');
-        localStorage.removeItem('maxai_account');
-        accountData = null;
-        renderAccountUI();
-      }
-
-      const session = sessions.find(s => s.id === activeSessionId) || sessions[0];
-      const attsSnap = [...pendingChatAttachments];
-      const imgsSnap = attsSnap.filter(a => a.mimeType?.startsWith('image/'));
-      const photoCount = imgsSnap.length;
-      const displayText = text || 'Attached file ke hisaab se madad karo.';
-      const wantsImage = userAskedToCreateImage(displayText);
-
-      if (imgsSnap.length > 0) addSavedPhotos(imgsSnap);
-      if (session.title === 'New Chat') session.title = displayText.slice(0, 34);
-
-      session.messages.push({ role: 'user', text: displayText, attachments: attsSnap });
-      renderSessionList();
-      renderMessages();
-
-      inp.value = '';
-      pendingChatAttachments = [];
-      renderChatChips();
-      btn.disabled = true;
-
-      const streamEl = document.getElementById('chatStream');
-      const thinker = createThinkingCard(wantsImage ? 'thinking' : aiStyle);
-      streamEl.appendChild(thinker.el);
-      const area = document.getElementById('scrollArea');
-      area.scrollTop = area.scrollHeight;
-
-      try {
-        if (wantsImage) {
-          const cleanPrompt = displayText.replace(/^(create image|generate image|draw|make an image|image banao|photo banao|pic banao)[:\s-]*/i, '').trim() || displayText;
-          const res = await fetch('/api/plan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              generateImage: true,
-              imagePrompt: cleanPrompt
-            })
-          });
-          const data = await res.json();
-          if (res.ok && data.imageBase64) {
-            const dataUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
-            addSavedPhotos([{ name: 'AI_Image.png', dataUrl }]);
-            session.messages.push({
-              role: 'model',
-              text: `Here is your generated image for: **${cleanPrompt}**`,
-              generatedImage: dataUrl
-            });
-          } else {
-            session.messages.push({ role: 'model', text: 'Image error: ' + (data.error || 'Could not generate image.') });
-          }
-        } else {
-          const payloadMsgs = session.messages.map(m => ({
-            role: m.role,
-            text: m.text,
-            attachments: (m.attachments || []).map(({ base64, mimeType }) => ({ base64, mimeType }))
-          }));
-
-          const res = await fetch('/api/plan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              mode: 'general',
-              aiStyle,
-              profile: nameDeletedFlag ? {} : (accountData || {}),
-              nameDeleted: nameDeletedFlag,
-              messages: payloadMsgs
-            })
-          });
-          const data = await res.json();
-          if (res.ok && photoCount > 0) addPhotoUsage(photoCount);
-          session.messages.push({ role: 'model', text: data.reply || ('Error: ' + (data.error || 'Could not answer')) });
-        }
-      } catch (e) {
-        session.messages.push({ role: 'model', text: 'Network error—check connection or GEMINI_API_KEY.' });
-      } finally {
-        thinker.stop();
-        saveSessions();
-        renderMessages();
-        btn.disabled = false;
-      }
-    }
-
-    function renderFitView() {
-      renderAccountUI();
-      updateStepDisplays();
-      if (fitSettings?.age) document.getElementById('ageInput').value = fitSettings.age;
-      if (fitSettings?.stepTarget) document.getElementById('stepTargetInput').value = fitSettings.stepTarget;
-
-      if (!fitSettings) {
-        document.getElementById('fitSetupCard').classList.remove('hidden');
-        document.getElementById('fitDashCard').classList.add('hidden');
-        return;
-      }
-      document.getElementById('fitSetupCard').classList.add('hidden');
-      document.getElementById('fitDashCard').classList.remove('hidden');
-      document.getElementById('stepInputWrap').style.display = fitSettings.useSteps ? 'block' : 'none';
-      document.getElementById('waterInputWrap').style.display = fitSettings.useWater ? 'block' : 'none';
-      document.getElementById('workoutInputWrap').style.display = fitSettings.useWorkout ? 'block' : 'none';
-    }
-
-    function saveFitSettings() {
-      fitSettings = {
-        useSteps: document.getElementById('useSteps').checked,
-        useWorkout: document.getElementById('useWorkout').checked,
-        useWater: document.getElementById('useWater').checked,
-        useMeals: document.getElementById('useMeals').checked,
-        age: document.getElementById('ageInput').value.trim() ? Number(document.getElementById('ageInput').value.trim()) : (accountData?.age || ''),
-        stepTarget: Number(document.getElementById('stepTargetInput').value) || 8000,
-        goal: document.getElementById('goal').value,
-        workoutPlace: document.getElementById('workoutPlace').value,
-        budget: document.getElementById('budget').value,
-        diet: document.getElementById('diet').value
-      };
-      localStorage.setItem('maxai_fit_settings', JSON.stringify(fitSettings));
-      if (fitSettings.age && !nameDeletedFlag && accountData?.name) {
-        accountData = { ...accountData, age: fitSettings.age };
-        localStorage.setItem('maxai_account', JSON.stringify(accountData));
-        renderAccountUI();
-      }
-      renderFitView();
-      refreshAchievements();
-    }
-
-    function editFitSettings() {
-      document.getElementById('fitSetupCard').classList.remove('hidden');
-      document.getElementById('fitDashCard').classList.add('hidden');
-    }
-
-    function refreshAchievements() {
-      const steps = Number(stepTrackerState.count) || 0;
-      const target = Number(fitSettings?.stepTarget || 8000);
-      const wText = (document.getElementById('workoutLogged')?.value || '').toLowerCase();
-      const workoutDone = wText.includes('done') || wText.includes('completed') || wText.includes('finished');
-      const photosUsed = getPhotoUsage();
-
-      const stepMet = steps >= target && target > 0;
-      document.getElementById('achStepDetail').innerText = `${steps.toLocaleString()} / ${target.toLocaleString()} steps`;
-      const sBadge = document.getElementById('achStepBadge');
-      sBadge.innerText = stepMet ? 'Achieved' : 'In Progress';
-      sBadge.classList.toggle('done', stepMet);
-
-      document.getElementById('achWorkoutDetail').innerText = workoutDone
-        ? (document.getElementById('workoutLogged')?.value || 'Workout completed')
-        : 'Log "completed / done" in Fit & Budget check-in when finished';
-      const wBadge = document.getElementById('achWorkoutBadge');
-      wBadge.innerText = workoutDone ? 'Achieved' : 'Pending';
-      wBadge.classList.toggle('done', workoutDone);
-
-      document.getElementById('achPhotoDetail').innerText = `${photosUsed} / ${PHOTO_LIMIT_PER_DAY} daily photo scans used`;
-      const pBadge = document.getElementById('achPhotoBadge');
-      pBadge.innerText = photosUsed > 0 ? `${photosUsed} Used` : 'Ready (15 Left)';
-      pBadge.classList.toggle('done', photosUsed > 0);
-
-      document.getElementById('achUpdatedTime').innerText = 'Updated: ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    async function calculateTargets() {
-      const btn = document.getElementById('calcTargetsBtn');
-      const out = document.getElementById('fitPlanResult');
-      btn.disabled = true;
-      btn.innerText = 'Calculating...';
-      out.classList.remove('hidden');
-      out.innerHTML = '<em>Preparing your fit & budget targets...</em>';
-
-      const logs = {
-        steps: Number(stepTrackerState.count) || 0,
-        stepTarget: fitSettings?.stepTarget || 8000,
-        water: document.getElementById('waterLogged').value,
-        workout: document.getElementById('workoutLogged').value
-      };
-      const imgsSnap = pendingFitAttachments.filter(a => a.mimeType?.startsWith('image/'));
-      const photoCount = imgsSnap.length;
-      if (imgsSnap.length > 0) addSavedPhotos(imgsSnap);
-
-      const msg = {
-        role: 'user',
-        text: "Give today's recommended targets and budget-friendly ideas for active modules.",
-        attachments: pendingFitAttachments.map(({ base64, mimeType }) => ({ base64, mimeType }))
-      };
-
-      try {
-        const res = await fetch('/api/plan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mode: 'fitness',
-            aiStyle,
-            profile: { ...fitSettings, name: (!nameDeletedFlag && accountData?.name) ? accountData.name : '' },
-            nameDeleted: nameDeletedFlag,
-            logs,
-            includeLocation: false,
-            messages: [msg]
-          })
-        });
-        const data = await res.json();
-        if (res.ok && photoCount > 0) addPhotoUsage(photoCount);
-        out.innerHTML = renderMarkdown(data.reply || data.error || 'No response');
-        out.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
-        pendingFitAttachments = [];
-        renderFitChips();
-        refreshAchievements();
-        if (window.MathJax?.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
-      } catch (e) {
-        out.innerText = 'Network error connecting to server.';
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Get Fit & Budget Targets';
-      }
-    }
-
-    applyTheme();
-    renderProUI();
-    setAiStyle(aiStyle);
-    loadSessionsForAccount();
-    renderAccountUI();
-    renderSessionList();
-    renderMessages();
-    renderSavedPhotosGallery();
-    updateStepDisplays();
-    refreshAchievements();
-    renderFocusUI();
-  </script>
-</body>
-</html>
+      if (!inp.value.trim()) inp.value = 'Create image
