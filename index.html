@@ -11,7 +11,7 @@
       --panel-2: #172032;
       --text: #eef3fb;
       --muted: #93a1bc;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
     }
     body.light {
       --bg: #f4f7fb;
@@ -19,17 +19,24 @@
       --panel-2: #e9eff8;
       --text: #0f172a;
       --muted: #475569;
-      --border: rgba(15, 23, 42, 0.14);
+      --border: rgba(15, 23, 42, 0.16);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 0;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    body {
       display: flex;
       flex-direction: column;
+    }
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
     }
     header {
       display: flex;
@@ -41,7 +48,7 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
     .hdr-left, .hdr-right {
       display: flex;
@@ -49,8 +56,8 @@
       gap: 8px;
     }
     .icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -86,7 +93,7 @@
       font-weight: 800;
     }
     .pro-pill {
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       background: linear-gradient(90deg, #f97316, #f59e0b);
       color: #111;
@@ -134,7 +141,7 @@
       flex-wrap: wrap;
     }
     .stat-pill {
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -200,8 +207,8 @@
       min-width: 0;
     }
     .send-circle {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
       background: #1d4ed8;
       color: #fff;
@@ -221,7 +228,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 99;
+      z-index: 100;
     }
     .modal-backdrop.open {
       display: flex;
@@ -251,7 +258,7 @@
     }
     .btn {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -303,29 +310,29 @@
 <body>
   <header>
     <div class="hdr-left">
-      <button type="button" class="icon-btn" id="menuBtn">≡</button>
+      <button type="button" class="icon-btn" id="menuBtn" onclick="window.maxApp.openModal('menuModal')">≡</button>
       <div class="brand-pill">
         <span class="brand-badge">M</span>
         <span>MAX AI</span>
       </div>
     </div>
     <div class="hdr-right">
-      <button type="button" class="pro-pill" id="proBtn">₹15 PRO</button>
-      <button type="button" class="icon-btn" id="themeBtn">◐</button>
-      <button type="button" class="icon-btn" id="newChatBtn">✎</button>
+      <button type="button" class="pro-pill" id="proBtn" onclick="window.maxApp.openModal('proModal')">₹15 PRO</button>
+      <button type="button" class="icon-btn" id="themeBtn" onclick="window.maxApp.toggleTheme()">◐</button>
+      <button type="button" class="icon-btn" id="newChatBtn" onclick="window.maxApp.newChat()">✎</button>
     </div>
   </header>
 
   <div class="subbar">
     <div class="modes-row" id="modesRow">
-      <button type="button" class="mode-chip active" data-mode="All-Rounder">All-Rounder</button>
-      <button type="button" class="mode-chip" data-mode="Coding">Coding</button>
-      <button type="button" class="mode-chip" data-mode="Think Harder">Think Harder</button>
-      <button type="button" class="mode-chip" data-mode="Rapid">Rapid</button>
+      <button type="button" class="mode-chip active" data-mode="All-Rounder" onclick="window.maxApp.setMode('All-Rounder')">All-Rounder</button>
+      <button type="button" class="mode-chip" data-mode="Coding" onclick="window.maxApp.setMode('Coding')">Coding</button>
+      <button type="button" class="mode-chip" data-mode="Think Harder" onclick="window.maxApp.setMode('Think Harder')">Think Harder</button>
+      <button type="button" class="mode-chip" data-mode="Rapid" onclick="window.maxApp.setMode('Rapid')">Rapid</button>
     </div>
     <div class="stats-row">
-      <button type="button" class="stat-pill" id="walletPill">
-        🪙 <span id="topCoins">0</span> • Imgs: <span id="topImgs">0/5</span>
+      <button type="button" class="stat-pill" id="walletPill" onclick="window.maxApp.openModal('proModal')">
+        🪙 <span id="topCoins">0</span> • Earned: <span id="topEarned">₹0.00</span>
       </button>
       <span class="muted" id="topPlanInfo">Free • 10 Ads/day • 10 Coins = ₹1</span>
     </div>
@@ -335,32 +342,33 @@
     <div id="chatBox">
       <div class="msg ai">Namaste! MAX AI ready hai. Mode chuno, koi sawaal poochho, ya wallet/rewards ke liye ₹15 PRO kholo.</div>
     </div>
-    <form class="composer-wrap" id="chatForm">
-      <button type="button" class="icon-btn" id="plusBtn">+</button>
+    <form class="composer-wrap" id="chatForm" onsubmit="window.maxApp.handleSend(event)">
+      <button type="button" class="icon-btn" id="plusBtn" onclick="window.maxApp.openModal('proModal')">+</button>
       <input id="promptInput" type="text" placeholder="Ask anything or upload a question" required />
       <button type="submit" class="send-circle" id="sendBtn">↑</button>
     </form>
   </main>
 
   <!-- Wallet & PRO Modal -->
-  <div id="proModal" class="modal-backdrop">
-    <div class="modal">
+  <div id="proModal" class="modal-backdrop" onclick="window.maxApp.backdropClose(event, 'proModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hdr">
         <strong>Wallet & PRO Pass</strong>
-        <button type="button" class="icon-btn" id="closeProBtn">✕</button>
+        <button type="button" class="icon-btn" id="closeProBtn" onclick="window.maxApp.closeModal('proModal')">✕</button>
       </div>
 
       <div class="card">
-        <div>Balance: <strong id="modalCoins">0 Coins</strong> (<span id="modalRupees">₹0.00</span>)</div>
-        <div class="muted" style="margin-top:4px;">Conversion: 10 Coins = ₹1 • Tier: <span id="modalPlan">Free</span></div>
+        <div>Coins: <strong id="modalCoins">0</strong> (<span id="modalRupees">₹0.00</span>)</div>
+        <div class="muted" style="margin-top:4px;">Instant Earned Share: <strong id="modalEarned">₹0.00</strong> (<span id="modalEarnedCoins">0 Coins</span>)</div>
+        <div class="muted" style="margin-top:4px;">Rate: 10 Coins = ₹1 • Plan: <span id="modalPlan">Free</span></div>
         <div class="muted" style="margin-top:4px;">Today's Ads: <strong id="modalAds">0 / 10</strong> • Images Today: <strong id="modalImgs">0 / 5</strong></div>
       </div>
 
-      <button type="button" class="btn btn-blue" id="activateProBtn">
+      <button type="button" class="btn btn-blue" id="activateProBtn" onclick="window.maxApp.activateProPass()">
         ⭐ Activate 7-Day Pro Pass (₹15 • Up to 25 Ads/Day)
       </button>
 
-      <button type="button" class="btn btn-green" id="watchAdBtn">
+      <button type="button" class="btn btn-green" id="watchAdBtn" onclick="window.maxApp.watchAdAndEarn()">
         📺 Watch Ad & Earn +10 Coins
       </button>
 
@@ -373,7 +381,7 @@
         <input id="upiInput" type="text" placeholder="Enter UPI ID (e.g. name@okaxis)" />
         <input id="withdrawAmount" type="number" min="30" step="10" placeholder="Coins to withdraw (min 30)" />
 
-        <button id="withdrawBtn" type="button" class="btn btn-blue">
+        <button id="withdrawBtn" type="button" class="btn btn-blue" onclick="window.maxApp.handleWithdrawRequest()">
           🔒 Withdraw (30+ Coins Required)
         </button>
 
@@ -384,16 +392,11 @@
   </div>
 
   <!-- Menu Modal -->
-  <div id="menuModal" class="modal-backdrop">
-    <div class="modal">
+  <div id="menuModal" class="modal-backdrop" onclick="window.maxApp.backdropClose(event, 'menuModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hdr">
         <strong>MAX AI Menu</strong>
-        <button type="button" class="icon-btn" id="closeMenuBtn">✕</button>
-      </div>
-      <div class="card">
-        <div style="font-weight:700;">Referral Code</div>
-        <div class="muted" style="margin-top:4px;">Code: <strong id="refCodeText">MAXUSER10</strong></div>
-        <button type="button" class="btn" id="copyRefBtn">Copy Referral Code</button>
+        <button type="button" class="icon-btn" id="closeMenuBtn" onclick="window.maxApp.closeModal('menuModal')">✕</button>
       </div>
       <div class="card">
         <div class="muted">
@@ -408,12 +411,13 @@
   <script>
     (function () {
       const ADSTERRA_DIRECT_LINK = "https://asiafilm.org/4/3777b6ba3a3894ebd2b828f7c831bfc4";
-      const COINS_PER_RUPEE = 10;
-      const AD_REWARD_COINS = 10;
+      const COINS_PER_RUPEE = 10;      // 10 Coins = ₹1
+      const AD_REWARD_COINS = 10;       // +10 Coins per ad
+      const USER_SHARE_RATE = 0.30;     // 30% instant share of ₹1 earned = ₹0.30 (= 3 coins)
       const MIN_WITHDRAW_COINS = 30;
       const AD_COOLDOWN_MS = 45000;
       const WITHDRAW_COOLDOWN_MS = 60000;
-      const STORAGE_KEY = "max_ai_state_v2";
+      const STORAGE_KEY = "max_ai_state_v3";
 
       function todayKey() {
         return new Date().toISOString().slice(0, 10);
@@ -421,9 +425,9 @@
 
       const defaultState = {
         coins: 0,
+        earnedRupees: 0,
         isPro: false,
         mode: "All-Rounder",
-        refCode: "MAXUSER10",
         day: todayKey(),
         adsToday: 0,
         imgsToday: 0,
@@ -459,8 +463,12 @@
         return state.isPro ? 25 : 10;
       }
 
-      function formatINR(coins) {
-        return "₹" + (Number(coins || 0) / COINS_PER_RUPEE).toFixed(2);
+      function formatINR(val) {
+        return "₹" + Number(val || 0).toFixed(2);
+      }
+
+      function coinsFromRupees(rupees) {
+        return Math.round(Number(rupees || 0) * COINS_PER_RUPEE);
       }
 
       function isValidUpi(upi) {
@@ -474,9 +482,11 @@
         if (!btn || !status) return;
 
         const coins = Number(state.coins || 0);
+        const coinValueINR = coins / COINS_PER_RUPEE;
+
         if (coins >= MIN_WITHDRAW_COINS) {
           btn.disabled = false;
-          btn.textContent = "⚡ Withdraw (" + coins + " Coins = " + formatINR(coins) + ")";
+          btn.textContent = "⚡ Withdraw (" + coins + " Coins = " + formatINR(coinValueINR) + ")";
           status.textContent = "Unlocked! 10 Coins = ₹1. 30 se " + coins + " coins tak withdraw karo ya rakh kar aage badhao. Payout 12 to 24 hours mein verify hokar process hoga.";
           if (amtInput && (!amtInput.value || Number(amtInput.value) > coins)) {
             amtInput.value = coins;
@@ -510,19 +520,23 @@
         }
 
         const coins = Number(state.coins || 0);
+        const coinValueINR = coins / COINS_PER_RUPEE;
+        const earnedINR = Number(state.earnedRupees || 0);
+        const earnedCoins = coinsFromRupees(earnedINR);
         const adLimit = getAdLimit();
         const imgLimit = state.isPro ? 20 : 5;
 
         document.getElementById("topCoins").textContent = coins;
-        document.getElementById("topImgs").textContent = state.imgsToday + "/" + imgLimit;
+        document.getElementById("topEarned").textContent = formatINR(earnedINR);
         document.getElementById("topPlanInfo").textContent = (state.isPro ? "PRO" : "Free") + " • " + adLimit + " Ads/day • 10 Coins = ₹1";
 
-        document.getElementById("modalCoins").textContent = coins + " Coins";
-        document.getElementById("modalRupees").textContent = formatINR(coins);
+        document.getElementById("modalCoins").textContent = coins;
+        document.getElementById("modalRupees").textContent = formatINR(coinValueINR);
+        document.getElementById("modalEarned").textContent = formatINR(earnedINR);
+        document.getElementById("modalEarnedCoins").textContent = earnedCoins + " Coins";
         document.getElementById("modalPlan").textContent = state.isPro ? "PRO (25 Ads/Day)" : "Free (10 Ads/Day)";
         document.getElementById("modalAds").textContent = state.adsToday + " / " + adLimit;
         document.getElementById("modalImgs").textContent = state.imgsToday + " / " + imgLimit;
-        document.getElementById("refCodeText").textContent = state.refCode;
 
         document.querySelectorAll(".mode-chip").forEach(function (chip) {
           chip.classList.toggle("active", chip.dataset.mode === state.mode);
@@ -541,6 +555,12 @@
       function closeModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.remove("open");
+      }
+
+      function backdropClose(e, id) {
+        if (e && e.target && e.target.id === id) {
+          closeModal(id);
+        }
       }
 
       function watchAdAndEarn() {
@@ -574,10 +594,16 @@
         } catch (_) {}
 
         setTimeout(function () {
+          // Example: ₹1 earned per ad -> instant 30% share = ₹0.30 (= 3 coins)
+          const grossRupees = 1.0;
+          const instantUserRupees = Number((grossRupees * USER_SHARE_RATE).toFixed(2)); // ₹0.30
+          const instantUserCoins = coinsFromRupees(instantUserRupees); // 3 coins
+
+          state.earnedRupees = Number((Number(state.earnedRupees || 0) + instantUserRupees).toFixed(2));
           state.coins = Number(state.coins || 0) + AD_REWARD_COINS;
           saveState();
           refreshUI();
-          alert("🎉 +" + AD_REWARD_COINS + " Coins (10 Coins = ₹1) add ho gaye!");
+          alert("🎉 +" + AD_REWARD_COINS + " Coins add ho gaye! Instant share: " + formatINR(instantUserRupees) + " (" + instantUserCoins + " coins).");
         }, 1200);
       }
 
@@ -619,7 +645,7 @@
           id: "WD_" + now,
           upi: upi,
           coins: amount,
-          rupees: formatINR(amount),
+          rupees: formatINR(amount / COINS_PER_RUPEE),
           status: "Verification Pending (12–24 hrs)",
           createdAt: new Date().toISOString()
         };
@@ -641,7 +667,7 @@
       }
 
       async function handleSend(e) {
-        e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
         const input = document.getElementById("promptInput");
         const chatBox = document.getElementById("chatBox");
         const text = (input.value || "").trim();
@@ -660,4 +686,49 @@
         chatBox.scrollTop = chatBox.scrollHeight;
 
         try {
-          const res = await fetch("/a
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, mode: state.mode })
+          });
+          const data = await res.json();
+          a.textContent = data.reply || data.error || "Response received.";
+        } catch (_) {
+          a.textContent = "Chat backend (/api/chat) se connect nahi ho paya.";
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function setMode(modeName) {
+        state.mode = modeName || "All-Rounder";
+        saveState();
+        refreshUI();
+      }
+
+      function toggleTheme() {
+        document.body.classList.toggle("light");
+      }
+
+      function newChat() {
+        document.getElementById("chatBox").innerHTML =
+          '<div class="msg ai">New chat started (' + state.mode + '). Kuch bhi poochho!</div>';
+      }
+
+      window.maxApp = {
+        openModal: openModal,
+        closeModal: closeModal,
+        backdropClose: backdropClose,
+        watchAdAndEarn: watchAdAndEarn,
+        activateProPass: activateProPass,
+        handleWithdrawRequest: handleWithdrawRequest,
+        handleSend: handleSend,
+        setMode: setMode,
+        toggleTheme: toggleTheme,
+        newChat: newChat
+      };
+
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>
