@@ -95,7 +95,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 3. Text Chat (Active models, avoiding deprecated llama-3.3-70b-versatile issues)
+    // 3. Text Chat
     if (process.env.GROQ_API_KEY) {
       const cRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
