@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,16 +7,15 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070913;
-      --surface: rgba(17, 22, 42, 0.82);
-      --surface-2: rgba(27, 35, 66, 0.72);
+      --bg: #060811;
+      --surface: rgba(16, 21, 40, 0.84);
+      --surface-2: rgba(25, 33, 62, 0.78);
       --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #7c3aed;
       --accent-2: #3b82f6;
-      --success: #10b981;
-      --danger: #f43f5e;
+      --glow: rgba(124, 58, 237, 0.35);
     }
 
     * { box-sizing: border-box; }
@@ -26,20 +25,70 @@
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.22), transparent 40%),
-        radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.18), transparent 42%),
-        var(--bg);
+      background: var(--bg);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Ambient Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+    .orb-1 {
+      width: 340px; height: 340px;
+      background: #7c3aed;
+      top: -80px; left: -80px;
+      animation: floatOrb1 10s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      background: #2563eb;
+      bottom: -110px; right: -90px;
+      animation: floatOrb2 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(55px, 45px) scale(1.12); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-50px, -40px) scale(1.1); }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes msgSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
 
     .wrap {
+      position: relative;
+      z-index: 1;
       max-width: 780px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 20px 16px 52px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
     }
 
     .auth-wrap {
-      min-height: calc(100vh - 68px);
+      min-height: calc(100vh - 110px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -48,13 +97,17 @@
     .card {
       width: 100%;
       background: var(--surface);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 22px;
       margin-bottom: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.25s, transform 0.25s;
     }
+
+    .card:hover { border-color: rgba(139, 92, 246, 0.34); }
 
     .brand-badge {
       display: inline-flex;
@@ -63,12 +116,18 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(124, 58, 237, 0.16);
-      border: 1px solid rgba(139, 92, 246, 0.35);
+      border: 1px solid rgba(139, 92, 246, 0.36);
       color: #c4b5fd;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.4px;
       margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #a78bfa;
+      animation: pulseDot 2s ease-in-out infinite;
     }
 
     h1, h2, h3 { margin: 0 0 8px; letter-spacing: -0.02em; }
@@ -81,52 +140,63 @@
     .stat-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 15px;
+      padding: 13px;
+      transition: transform 0.2s, border-color 0.2s;
     }
-
+    .stat-box:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.35); }
     .stat-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
     .stat-val { font-size: 18px; font-weight: 700; color: var(--text); }
 
     input, textarea {
       width: 100%;
-      background: rgba(9, 13, 28, 0.75);
+      background: rgba(8, 12, 26, 0.78);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
     input:focus, textarea:focus {
       border-color: #8b5cf6;
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+      background: rgba(11, 16, 35, 0.92);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
     }
 
     button {
+      position: relative;
+      overflow: hidden;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 16px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       color: #fff;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      transition: transform 0.12s, opacity 0.2s, filter 0.2s;
+      box-shadow: 0 8px 24px -6px var(--glow);
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
       white-space: nowrap;
     }
 
-    button:hover:not(:disabled) { filter: brightness(1.08); }
-    button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:hover:not(:disabled) {
+      filter: brightness(1.09);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -6px var(--glow);
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
     button.ghost {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
+      box-shadow: none;
     }
+    button.ghost:hover:not(:disabled) { border-color: rgba(148, 163, 184, 0.35); }
 
     button.tab-active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -138,8 +208,8 @@
       max-height: 380px;
       overflow-y: auto;
       padding: 12px;
-      border-radius: 14px;
-      background: rgba(8, 11, 24, 0.65);
+      border-radius: 15px;
+      background: rgba(7, 10, 22, 0.7);
       border: 1px solid var(--border);
       margin-bottom: 12px;
     }
@@ -151,26 +221,27 @@
       font-size: 14px;
       line-height: 1.5;
       white-space: pre-wrap;
+      animation: msgSlide 0.28s ease-out both;
     }
-
     .msg:last-child { margin-bottom: 0; }
-    .user-msg { background: rgba(124, 58, 237, 0.2); border: 1px solid rgba(139, 92, 246, 0.35); margin-left: 24px; }
+    .user-msg { background: rgba(124, 58, 237, 0.22); border: 1px solid rgba(139, 92, 246, 0.35); margin-left: 24px; }
     .ai-msg { background: var(--surface-2); border: 1px solid var(--border); margin-right: 24px; }
 
     .status-err { color: #fda4af; }
     .status-ok { color: #6ee7b7; }
     .notice {
       background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(96, 165, 250, 0.28);
+      border: 1px solid rgba(96, 165, 250, 0.3);
       color: #dbeafe;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       font-size: 13px;
+      animation: msgSlide 0.25s ease-out both;
     }
 
     .hidden { display: none !important; }
-    img.preview { max-width: 170px; border-radius: 10px; margin-top: 10px; border: 1px solid var(--border); }
-    img.ai-img { max-width: 100%; max-height: 300px; border-radius: 12px; margin-top: 10px; display: block; }
+    img.preview { max-width: 170px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--border); animation: msgSlide 0.25s ease-out both; }
+    img.ai-img { max-width: 100%; max-height: 300px; border-radius: 14px; margin-top: 10px; display: block; animation: msgSlide 0.3s ease-out both; }
 
     @media (max-width: 560px) {
       .stats { grid-template-columns: 1fr; }
@@ -179,13 +250,22 @@
   </style>
 </head>
 <body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
   <div class="wrap">
+    <div class="top-bar">
+      <button id="langBtn" type="button" class="ghost" style="padding: 8px 13px; font-size: 12px;">
+        EN / हिंदी
+      </button>
+    </div>
+
     <!-- AUTH SCREEN -->
     <div id="authBox" class="auth-wrap">
       <div class="card" style="max-width: 440px;">
-        <div class="brand-badge">MAX AI • SECURE OTP</div>
-        <h2>Welcome back</h2>
-        <p>Verified account aur real wallet ke liye apne email par OTP mangwao.</p>
+        <div class="brand-badge"><span class="dot"></span> <span id="t_badge">MAX AI • SECURE OTP</span></div>
+        <h2 id="t_welcome">Welcome back</h2>
+        <p id="t_authSub">Sign in with email OTP to access your account & wallet.</p>
 
         <div id="sendOtpStep">
           <div class="row">
@@ -196,10 +276,10 @@
 
         <div id="verifyOtpStep" class="hidden">
           <div class="row" style="margin-bottom: 8px;">
-            <input id="loginOtp" type="text" maxlength="8" placeholder="6-digit OTP daalo" />
+            <input id="loginOtp" type="text" maxlength="8" placeholder="6-digit OTP" />
             <button id="verifyOtpBtn" type="button">Verify</button>
           </div>
-          <button id="changeEmailBtn" type="button" class="ghost" style="width: 100%;">Email Badlo</button>
+          <button id="changeEmailBtn" type="button" class="ghost" style="width: 100%;">Change Email</button>
         </div>
 
         <p id="authStatus" style="margin-top: 12px; margin-bottom: 0; font-size: 13px;"></p>
@@ -210,7 +290,7 @@
     <div id="appBox" class="hidden">
       <div class="card row" style="justify-content: space-between;">
         <div>
-          <div class="brand-badge" style="margin-bottom: 6px;">MAX AI STUDIO</div>
+          <div class="brand-badge" style="margin-bottom: 6px;"><span class="dot"></span> MAX AI STUDIO</div>
           <h2 style="margin: 0;">MAX AI</h2>
           <small id="userEmailLabel" style="color: var(--muted);"></small>
         </div>
@@ -230,7 +310,7 @@
         </div>
 
         <div id="chatLog" class="chat-box">
-          <div class="msg ai-msg"><strong>MAX AI:</strong> Tayyar hoon! Koi bhi sawal poochho, question ki photo upload karo, ya image generate karo.</div>
+          <div id="t_welcomeMsg" class="msg ai-msg"><strong>MAX AI:</strong> Ready! Ask anything, upload a question photo, or generate an image.</div>
         </div>
 
         <div id="photoInputWrap" style="margin-bottom: 10px;">
@@ -238,15 +318,15 @@
           <img id="photoPreview" class="preview hidden" alt="Preview" />
         </div>
 
-        <textarea id="aiPrompt" rows="2" placeholder="Apna sawal ya image prompt likho..." style="margin-bottom: 10px;"></textarea>
+        <textarea id="aiPrompt" rows="2" placeholder="Ask a question or describe an image..." style="margin-bottom: 10px;"></textarea>
         <button id="aiSendBtn" type="button" style="width: 100%;">Send</button>
       </div>
 
       <!-- EARNING SECTION -->
       <div id="earningSection" class="hidden">
         <div class="card">
-          <h3>Wallet & Ad Rewards</h3>
-          <p>Rate: <strong>10 Coins = ₹1</strong> • User Share: <strong>35%</strong></p>
+          <h3 id="t_walletTitle">Wallet & Ad Rewards</h3>
+          <p id="t_rateText">Rate: <strong>10 Coins = ₹1</strong> • User Share: <strong>35%</strong></p>
 
           <div class="stats">
             <div class="stat-box">
@@ -254,33 +334,33 @@
               <span id="coinCount" class="stat-val">0</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">Tumhara 35% Share</span>
+              <span id="t_shareLabel" class="stat-label">Your 35% Share</span>
               <span class="stat-val">₹<span id="userShare">0.00</span></span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">Aaj Ki Ads</span>
+              <span id="t_todayAdsLabel" class="stat-label">Today's Ads</span>
               <span class="stat-val"><span id="adsCount">0</span>/<span id="adsLimit">10</span></span>
             </div>
           </div>
 
-          <p style="font-size: 13px;">Gross Value: <strong>₹<span id="grossRupees">0.00</span></strong> • Active Plan: <strong id="planLabel">Free (10 ads/day)</strong></p>
+          <p style="font-size: 13px;">Gross: <strong>₹<span id="grossRupees">0.00</span></strong> • <span id="t_planPrefix">Plan</span>: <strong id="planLabel">Free (10/day)</strong></p>
           <button id="watchAdBtn" type="button" style="width: 100%;">Watch Ad & Earn (+5 Coins)</button>
         </div>
 
         <div id="proCard" class="card">
-          <h3>Upgrade to PRO — ₹15</h3>
-          <p>Daily ad limit <strong>10 se badhakar 25</strong> kar lo. UPI <strong>praneet@upi</strong> par ₹15 bhej kar <strong>12-digit UTR</strong> daalo.</p>
+          <h3 id="t_proTitle">Upgrade to PRO — ₹15</h3>
+          <p id="t_proDesc">Increase daily ad limit from <strong>10 to 25</strong>. Send ₹15 to <strong>praneet@upi</strong> & enter <strong>12-digit UTR</strong>.</p>
           <div class="row">
-            <input id="utrInput" type="text" maxlength="12" placeholder="12-digit UTR number" />
+            <input id="utrInput" type="text" maxlength="12" placeholder="12-digit UTR" />
             <button id="verifyProBtn" type="button">Activate PRO</button>
           </div>
         </div>
 
         <div class="card">
-          <h3>Withdraw Request</h3>
-          <p>Minimum <strong>30 coins</strong> • Manual verification <strong>12–24 hours</strong> mein.</p>
+          <h3 id="t_wdTitle">Withdraw Request</h3>
+          <p id="t_wdDesc">Minimum <strong>30 coins</strong> • Manual verification in <strong>12–24 hours</strong>.</p>
           <input id="withdrawCoinsInput" type="number" min="30" value="30" placeholder="Coins (min 30)" style="margin-bottom: 10px;" />
-          <input id="upiInput" type="text" placeholder="Apni UPI ID (e.g. name@upi)" style="margin-bottom: 10px;" />
+          <input id="upiInput" type="text" placeholder="Your UPI ID (e.g. name@upi)" style="margin-bottom: 10px;" />
           <button id="withdrawBtn" type="button" style="width: 100%;">Request Withdrawal</button>
         </div>
 
@@ -296,6 +376,7 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let lang = localStorage.getItem("MAX_AI_LANG") || "en";
     let currentUser = null;
     let aiMode = "chat";
     let uploadedBase64 = "";
@@ -309,6 +390,114 @@
       last_ad_date: "",
     };
 
+    const i18n = {
+      en: {
+        welcome: "Welcome back",
+        authSub: "Sign in with email OTP to access your account & wallet.",
+        emailPh: "you@example.com",
+        sendOtp: "Send OTP",
+        otpPh: "6-digit OTP",
+        verify: "Verify",
+        changeEmail: "Change Email",
+        logout: "Logout",
+        tabAi: "AI Workspace",
+        tabEarn: "Earning & Wallet",
+        modeChat: "Chat & Photo Solve",
+        modeImg: "Image Gen",
+        welcomeMsg: "<strong>MAX AI:</strong> Ready! Ask anything, upload a question photo, or generate an image.",
+        promptPh: "Ask a question or describe an image...",
+        send: "Send",
+        walletTitle: "Wallet & Ad Rewards",
+        rateText: "Rate: <strong>10 Coins = ₹1</strong> • User Share: <strong>35%</strong>",
+        shareLabel: "Your 35% Share",
+        todayAdsLabel: "Today's Ads",
+        planPrefix: "Plan",
+        freePlan: "Free (10/day)",
+        proPlan: "PRO (25/day)",
+        proTitle: "Upgrade to PRO — ₹15",
+        proDesc: "Increase daily ad limit from <strong>10 to 25</strong>. Send ₹15 to <strong>praneet@upi</strong> & enter <strong>12-digit UTR</strong>.",
+        utrPh: "12-digit UTR",
+        activatePro: "Activate PRO",
+        wdTitle: "Withdraw Request",
+        wdDesc: "Minimum <strong>30 coins</strong> • Manual verification in <strong>12–24 hours</strong>.",
+        upiPh: "Your UPI ID (e.g. name@upi)",
+        reqWd: "Request Withdrawal",
+        you: "You",
+      },
+      hi: {
+        welcome: "Wapas aane ke liye shukriya",
+        authSub: "Account aur wallet ke liye email OTP se login karein.",
+        emailPh: "aapka@email.com",
+        sendOtp: "OTP Bhejo",
+        otpPh: "6-digit OTP daalo",
+        verify: "Verify Karo",
+        changeEmail: "Email Badlo",
+        logout: "Logout",
+        tabAi: "AI Section",
+        tabEarn: "Earning & Wallet",
+        modeChat: "Chat & Photo Solve",
+        modeImg: "Image Gen",
+        welcomeMsg: "<strong>MAX AI:</strong> Tayyar hoon! Sawal poochho, photo upload karke solve karo, ya image banao.",
+        promptPh: "Sawal likho ya image describe karo...",
+        send: "Bhejo",
+        walletTitle: "Wallet & Ad Rewards",
+        rateText: "Rate: <strong>10 Coins = ₹1</strong> • Tumhara Share: <strong>35%</strong>",
+        shareLabel: "Tumhara 35% Share",
+        todayAdsLabel: "Aaj Ki Ads",
+        planPrefix: "Plan",
+        freePlan: "Free (10/din)",
+        proPlan: "PRO (25/din)",
+        proTitle: "PRO Mein Upgrade — ₹15",
+        proDesc: "Roz ki ad limit <strong>10 se 25</strong> karo. <strong>praneet@upi</strong> par ₹15 bhej kar <strong>12-digit UTR</strong> daalo.",
+        utrPh: "12-digit UTR number",
+        activatePro: "PRO Activate Karo",
+        wdTitle: "Withdraw Request",
+        wdDesc: "Kam se kam <strong>30 coins</strong> • Manual check <strong>12–24 ghante</strong> mein.",
+        upiPh: "Apni UPI ID (jaise naam@upi)",
+        reqWd: "Withdraw Request Bhejo",
+        you: "Tum",
+      },
+    };
+
+    function applyLang() {
+      const t = i18n[lang];
+      document.getElementById("t_welcome").textContent = t.welcome;
+      document.getElementById("t_authSub").textContent = t.authSub;
+      document.getElementById("loginEmail").placeholder = t.emailPh;
+      document.getElementById("sendOtpBtn").textContent = t.sendOtp;
+      document.getElementById("loginOtp").placeholder = t.otpPh;
+      document.getElementById("verifyOtpBtn").textContent = t.verify;
+      document.getElementById("changeEmailBtn").textContent = t.changeEmail;
+      document.getElementById("logoutBtn").textContent = t.logout;
+      document.getElementById("tabAiBtn").textContent = t.tabAi;
+      document.getElementById("tabEarnBtn").textContent = t.tabEarn;
+      document.getElementById("modeChatBtn").textContent = t.modeChat;
+      document.getElementById("modeImageBtn").textContent = t.modeImg;
+      document.getElementById("t_welcomeMsg").innerHTML = t.welcomeMsg;
+      document.getElementById("aiPrompt").placeholder = t.promptPh;
+      document.getElementById("aiSendBtn").textContent = t.send;
+      document.getElementById("t_walletTitle").textContent = t.walletTitle;
+      document.getElementById("t_rateText").innerHTML = t.rateText;
+      document.getElementById("t_shareLabel").textContent = t.shareLabel;
+      document.getElementById("t_todayAdsLabel").textContent = t.todayAdsLabel;
+      document.getElementById("t_planPrefix").textContent = t.planPrefix;
+      document.getElementById("t_proTitle").textContent = t.proTitle;
+      document.getElementById("t_proDesc").innerHTML = t.proDesc;
+      document.getElementById("utrInput").placeholder = t.utrPh;
+      document.getElementById("verifyProBtn").textContent = t.activatePro;
+      document.getElementById("t_wdTitle").textContent = t.wdTitle;
+      document.getElementById("t_wdDesc").innerHTML = t.wdDesc;
+      document.getElementById("upiInput").placeholder = t.upiPh;
+      document.getElementById("withdrawBtn").textContent = t.reqWd;
+      renderWallet();
+    }
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "en" ? "hi" : "en";
+      localStorage.setItem("MAX_AI_LANG", lang);
+      applyLang();
+    };
+
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
     function setAuthStatus(msg, isError = false) {
@@ -318,6 +507,7 @@
     }
 
     function renderWallet() {
+      const t = i18n[lang];
       const today = todayStr();
       const adsToday = profile.last_ad_date === today ? profile.ads_watched_today : 0;
       const limit = profile.is_pro ? 25 : 10;
@@ -327,7 +517,7 @@
       document.getElementById("coinCount").textContent = profile.coins;
       document.getElementById("grossRupees").textContent = gross.toFixed(2);
       document.getElementById("userShare").textContent = share;
-      document.getElementById("planLabel").textContent = profile.is_pro ? "PRO (25 ads/day)" : "Free (10 ads/day)";
+      document.getElementById("planLabel").textContent = profile.is_pro ? t.proPlan : t.freePlan;
       document.getElementById("adsCount").textContent = adsToday;
       document.getElementById("adsLimit").textContent = limit;
       document.getElementById("proCard").classList.toggle("hidden", !!profile.is_pro);
@@ -335,13 +525,15 @@
       const adBtn = document.getElementById("watchAdBtn");
       if (adTimer > 0) {
         adBtn.disabled = true;
-        adBtn.textContent = `Agla ad ${adTimer}s mein...`;
+        adBtn.textContent = lang === "en" ? `Next ad in ${adTimer}s...` : `Agla ad ${adTimer}s mein...`;
       } else if (adsToday >= limit) {
         adBtn.disabled = true;
-        adBtn.textContent = `Aaj ki ${limit} ads limit poori`;
+        adBtn.textContent = lang === "en" ? `Daily limit (${limit}) reached` : `Aaj ki ${limit} ads limit poori`;
       } else {
         adBtn.disabled = false;
-        adBtn.textContent = `Watch Ad & Earn (+5 Coins) [${adsToday}/${limit}]`;
+        adBtn.textContent = lang === "en"
+          ? `Watch Ad & Earn (+5 Coins) [${adsToday}/${limit}]`
+          : `Ad Dekho & Kamao (+5 Coins) [${adsToday}/${limit}]`;
       }
     }
 
@@ -370,18 +562,18 @@
 
     document.getElementById("sendOtpBtn").onclick = async () => {
       const email = document.getElementById("loginEmail").value.trim();
-      if (!email) return setAuthStatus("Pehle apna email daalo.", true);
+      if (!email) return setAuthStatus(lang === "en" ? "Enter your email first." : "Pehle apna email daalo.", true);
 
-      setAuthStatus("OTP bheja ja raha hai...", false);
+      setAuthStatus(lang === "en" ? "Sending OTP..." : "OTP bheja ja raha hai...", false);
       try {
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
         if (error) return setAuthStatus("Auth error: " + error.message, true);
 
-        setAuthStatus("OTP email par bhej diya gaya hai! (Spam folder bhi check karo)", false);
+        setAuthStatus(lang === "en" ? "OTP sent to email! Check spam too." : "OTP email par bhej diya gaya hai! Spam bhi check karo.", false);
         document.getElementById("sendOtpStep").classList.add("hidden");
         document.getElementById("verifyOtpStep").classList.remove("hidden");
       } catch (err) {
-        setAuthStatus(`Network/Fetch error (${SUPABASE_URL}): ${err.message}`, true);
+        setAuthStatus(`Failed to fetch (${SUPABASE_URL}): ${err.message}`, true);
       }
     };
 
@@ -471,8 +663,9 @@
     function appendChat(role, text, imgUrl = "") {
       const log = document.getElementById("chatLog");
       const div = document.createElement("div");
+      const who = role === "user" ? i18n[lang].you : "MAX AI";
       div.className = `msg ${role === "user" ? "user-msg" : "ai-msg"}`;
-      div.innerHTML = `<strong>${role === "user" ? "Tum" : "MAX AI"}:</strong> ${text}`;
+      div.innerHTML = `<strong>${who}:</strong> ${text}`;
       if (imgUrl) {
         const img = document.createElement("img");
         img.src = imgUrl;
@@ -487,7 +680,7 @@
       const prompt = document.getElementById("aiPrompt").value.trim();
       if (!prompt && !uploadedBase64) return;
 
-      appendChat("user", prompt || "Photo ka jawab do");
+      appendChat("user", prompt || (lang === "en" ? "Solve this photo" : "Photo ka jawab do"));
       document.getElementById("aiSendBtn").disabled = true;
 
       try {
@@ -503,11 +696,11 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          appendChat("ai", data.error || "Error aaya.");
+          appendChat("ai", data.error || "Error");
         } else if (data.type === "image") {
           appendChat("ai", prompt || "Generated Image", data.imageUrl);
         } else {
-          appendChat("ai", data.reply || "Jawab nahi mila.");
+          appendChat("ai", data.reply || "No reply.");
         }
         document.getElementById("aiPrompt").value = "";
         uploadedBase64 = "";
@@ -544,7 +737,7 @@
       profile.last_ad_date = today;
       adTimer = 15;
       renderWallet();
-      setEarningMsg(`+5 Coins mile! Aaj ke ads: ${nextAds}/${limit}.`);
+      setEarningMsg(lang === "en" ? `+5 Coins added! Ads: ${nextAds}/${limit}.` : `+5 Coins mile! Aaj ke ads: ${nextAds}/${limit}.`);
 
       const iv = setInterval(() => {
         adTimer -= 1;
@@ -565,18 +758,18 @@
       if (!checkRes.ok) return setEarningMsg(checkData.error);
 
       const { data: dup } = await sb.from("used_utrs").select("utr").eq("utr", utr).maybeSingle();
-      if (dup) return setEarningMsg("Spam Blocked: Ye 12-digit UTR pehle use ho chuka hai!");
+      if (dup) return setEarningMsg(lang === "en" ? "Spam Blocked: UTR already used!" : "Spam Blocked: Ye UTR pehle use ho chuka hai!");
 
       const { error: insErr } = await sb.from("used_utrs").insert({ utr, user_id: currentUser.id });
-      if (insErr) return setEarningMsg("UTR already registered ya block hai.");
+      if (insErr) return setEarningMsg("UTR already registered.");
 
       const { error: upErr } = await sb.from("user_profiles").update({ is_pro: true }).eq("id", currentUser.id);
-      if (upErr) return setEarningMsg("PRO update error: " + upErr.message);
+      if (upErr) return setEarningMsg("PRO error: " + upErr.message);
 
       profile.is_pro = true;
       document.getElementById("utrInput").value = "";
       renderWallet();
-      setEarningMsg("PRO activate ho gaya! Ab 25 ads/day unlock hain.");
+      setEarningMsg(lang === "en" ? "PRO activated! 25 ads/day unlocked." : "PRO activate ho gaya! 25 ads/day unlock.");
     };
 
     document.getElementById("withdrawBtn").onclick = async () => {
@@ -584,9 +777,9 @@
       const coins = Number(document.getElementById("withdrawCoinsInput").value);
       const upiId = document.getElementById("upiInput").value.trim();
 
-      if (!Number.isFinite(coins) || coins < 30) return setEarningMsg("Minimum 30 coins zaroori hain.");
-      if (coins > profile.coins) return setEarningMsg("Wallet mein itne coins nahi hain.");
-      if (!upiId.includes("@")) return setEarningMsg("Valid UPI ID daalo.");
+      if (!Number.isFinite(coins) || coins < 30) return setEarningMsg(lang === "en" ? "Min 30 coins required." : "Kam se kam 30 coins chahiye.");
+      if (coins > profile.coins) return setEarningMsg(lang === "en" ? "Insufficient coins." : "Wallet mein itne coins nahi hain.");
+      if (!upiId.includes("@")) return setEarningMsg(lang === "en" ? "Enter a valid UPI ID." : "Sahi UPI ID daalo.");
 
       const res = await fetch("/api/withdraw", {
         method: "POST",
@@ -603,13 +796,15 @@
 
       const remaining = profile.coins - coins;
       const { error } = await sb.from("user_profiles").update({ coins: remaining }).eq("id", currentUser.id);
-      if (error) return setEarningMsg("Balance update error: " + error.message);
+      if (error) return setEarningMsg("Balance error: " + error.message);
 
       profile.coins = remaining;
       document.getElementById("upiInput").value = "";
       renderWallet();
       setEarningMsg(data.message);
     };
+
+    applyLang();
   </script>
 </body>
 </html>
