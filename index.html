@@ -117,7 +117,7 @@
 
   <script>
     const SUPABASE_URL = "https://rakehpjeoxtinhtqmqwc.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+    const SUPABASE_ANON_KEY = "sb_publishable_VgHnwOKh3a7_OQFCSv_2aQ_EGfvPvZD";
     const ADSTERRA_LINK = "https://www.effectivegatecpm.com";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -188,7 +188,6 @@
       renderWallet();
     }
 
-    // Auth listeners
     document.getElementById("sendOtpBtn").onclick = async () => {
       const email = document.getElementById("loginEmail").value.trim();
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
@@ -235,7 +234,6 @@
       }
     });
 
-    // Tab switching
     document.getElementById("tabAiBtn").onclick = () => {
       document.getElementById("aiSection").classList.remove("hidden");
       document.getElementById("earningSection").classList.add("hidden");
@@ -251,7 +249,6 @@
       renderWallet();
     };
 
-    // AI mode & image upload
     document.getElementById("modeChatBtn").onclick = () => {
       aiMode = "chat";
       document.getElementById("modeChatBtn").classList.remove("secondary");
@@ -333,7 +330,6 @@
       }
     };
 
-    // Ad watch
     document.getElementById("watchAdBtn").onclick = async () => {
       if (!currentUser || adTimer > 0) return;
       const today = todayStr();
@@ -367,7 +363,6 @@
       }, 1000);
     };
 
-    // PRO 12-digit UTR with duplicate block
     document.getElementById("verifyProBtn").onclick = async () => {
       if (!currentUser) return;
       const utr = document.getElementById("utrInput").value.trim();
@@ -394,7 +389,6 @@
       setEarningMsg("PRO activate ho gaya! Ab 25 ads/day unlock hain.");
     };
 
-    // Withdraw -> Google Sheet
     document.getElementById("withdrawBtn").onclick = async () => {
       if (!currentUser) return;
       const coins = Number(document.getElementById("withdrawCoinsInput").value);
